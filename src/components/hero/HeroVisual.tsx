@@ -59,8 +59,15 @@ export function HeroVisual({ className }: { className?: string }) {
   };
   const layer = cn('hero-tilt', !reduced && 'hero-float');
 
-  const bgSize = `${(SRC.w / CROP.w) * 100}% auto`;
-  const bgPos = `${(CROP.x / (SRC.w - CROP.w)) * 100}% ${(CROP.y / (SRC.h - CROP.h)) * 100}%`;
+  // The crop is done with a real <img> (not a CSS background) so that
+  // "Save page as… / Webpage, Complete" in the browser also saves the picture.
+  const imgStyle: React.CSSProperties = {
+    position: 'absolute',
+    maxWidth: 'none',
+    width: `${(SRC.w / CROP.w) * 100}%`,
+    left: `${(-CROP.x / CROP.w) * 100}%`,
+    top: `${(-CROP.y / CROP.h) * 100}%`,
+  };
 
   return (
     <div
@@ -73,16 +80,11 @@ export function HeroVisual({ className }: { className?: string }) {
     >
           {/* Artwork: multiply makes its near-white background take the hero's colour */}
           <div
-            className={cn('hero-art w-full', layer)}
-            style={{
-              mixBlendMode: 'multiply',
-              aspectRatio: `${CROP.w} / ${CROP.h}`,
-              backgroundImage: `url(${IMG})`,
-              backgroundSize: bgSize,
-              backgroundPosition: bgPos,
-              backgroundRepeat: 'no-repeat',
-            }}
-          />
+            className={cn('hero-art relative w-full overflow-hidden', layer)}
+            style={{ mixBlendMode: 'multiply', aspectRatio: `${CROP.w} / ${CROP.h}` }}
+          >
+            <img src={IMG} alt="" width={SRC.w} height={SRC.h} draggable={false} style={imgStyle} />
+          </div>
 
           {/* Motion layer */}
           <svg
