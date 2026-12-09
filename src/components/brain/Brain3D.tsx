@@ -400,13 +400,13 @@ export function Brain3D({
   return (
     <div
       ref={containerRef}
-      className={cn('relative w-full h-full min-h-[400px] rounded-2xl overflow-hidden bg-[radial-gradient(ellipse_at_center,#0c1f4a_0%,#020617_75%)]', className)}
+      className={cn('relative w-full h-full min-h-[400px] bg-[radial-gradient(closest-side,#06122e_0%,#0a1d4a_45%,rgba(14,40,100,0.55)_72%,rgba(30,64,175,0)_100%)]', className)}
       style={{ width: '100%', height: '100%' }}
       role="img"
       aria-label={loading ? 'Loading 3D brain model' : showControls ? 'Interactive 3D brain visualization. Drag to rotate, scroll to zoom.' : '3D brain visualization'}
     >
       {loading && (
-        <div className="absolute inset-0 flex items-center justify-center bg-surface-950 z-10">
+        <div className="absolute inset-0 flex items-center justify-center z-10">
           <div className="text-center">
             <div className="w-12 h-12 border-3 border-primary-500 border-t-transparent rounded-full animate-spin mb-4 mx-auto" />
             <p className="text-surface-300">Loading brain model...</p>
