@@ -106,9 +106,9 @@ const fallbackBrainGeometry = () => {
 const HOLO_UNIFORMS = {
   uTime: { value: 0 },
   uScanY: { value: 0 },
-  uBase: { value: new THREE.Color('#0b3a8c') },
-  uGlow: { value: new THREE.Color('#38bdf8') },
-  uScan: { value: new THREE.Color('#a5f3fc') },
+  uBase: { value: new THREE.Color('#93c5fd') },
+  uGlow: { value: new THREE.Color('#3b82f6') },
+  uScan: { value: new THREE.Color('#38bdf8') },
 };
 
 const holoMaterial = () =>
@@ -116,7 +116,7 @@ const holoMaterial = () =>
     uniforms: HOLO_UNIFORMS,
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.NormalBlending,
     side: THREE.DoubleSide,
     vertexShader: /* glsl */ `
       varying vec3 vNormal;
@@ -144,14 +144,14 @@ const holoMaterial = () =>
         float fresnel = pow(1.0 - abs(dot(vNormal, vView)), 2.2);
         float band = smoothstep(0.06, 0.0, abs(vWorld.y - uScanY));
         float lines = smoothstep(0.92, 1.0, sin(vWorld.y * 60.0 + uTime * 2.0) * 0.5 + 0.5) * 0.15;
-        vec3 color = uBase * 0.35 + uGlow * fresnel + uScan * band * 0.9 + uGlow * lines;
-        float alpha = clamp(0.12 + fresnel * 0.8 + band * 0.6 + lines, 0.0, 1.0);
+        vec3 color = mix(uBase, uGlow, fresnel) + uScan * band * 0.3;
+        float alpha = clamp(0.04 + fresnel * 0.28 + band * 0.45 + lines * 0.5, 0.0, 0.6);
         gl_FragColor = vec4(color, alpha);
       }
     `,
   });
 
-const pointCloudFrom = (geometry: THREE.BufferGeometry, stride = 3) => {
+const pointCloudFrom = (geometry: THREE.BufferGeometry, stride = 2) => {
   const src = geometry.getAttribute('position');
   const count = Math.floor(src.count / stride);
   const positions = new Float32Array(count * 3);
@@ -165,13 +165,13 @@ const pointCloudFrom = (geometry: THREE.BufferGeometry, stride = 3) => {
   return new THREE.Points(
     g,
     new THREE.PointsMaterial({
-      color: '#7dd3fc',
+      color: '#2563eb',
       size: 0.012,
       sizeAttenuation: true,
       transparent: true,
-      opacity: 0.7,
+      opacity: 0.6,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending: THREE.NormalBlending,
     })
   );
 };
@@ -191,12 +191,12 @@ const ambientParticles = (count = 350, radius = 2.2) => {
   return new THREE.Points(
     g,
     new THREE.PointsMaterial({
-      color: '#38bdf8',
+      color: '#60a5fa',
       size: 0.02,
       transparent: true,
-      opacity: 0.5,
+      opacity: 0.35,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending: THREE.NormalBlending,
     })
   );
 };
@@ -330,7 +330,7 @@ export function Brain3D({
         const box = new THREE.Box3().setFromObject(model);
         const center = box.getCenter(new THREE.Vector3());
         const size = box.getSize(new THREE.Vector3());
-        const scale = 2.5 / Math.max(size.x, size.y, size.z);
+        const scale = 2.9 / Math.max(size.x, size.y, size.z);
         model.scale.setScalar(scale);
         model.position.copy(center.multiplyScalar(-scale));
 
@@ -400,7 +400,7 @@ export function Brain3D({
   return (
     <div
       ref={containerRef}
-      className={cn('relative w-full h-full min-h-[400px] bg-[radial-gradient(closest-side,#06122e_0%,#0a1d4a_45%,rgba(14,40,100,0.55)_72%,rgba(30,64,175,0)_100%)]', className)}
+      className={cn('relative w-full h-full min-h-[400px] bg-[radial-gradient(closest-side,rgba(255,255,255,0.85)_0%,rgba(219,234,254,0.55)_45%,rgba(191,219,254,0)_100%)]', className)}
       style={{ width: '100%', height: '100%' }}
       role="img"
       aria-label={loading ? 'Loading 3D brain model' : showControls ? 'Interactive 3D brain visualization. Drag to rotate, scroll to zoom.' : '3D brain visualization'}
