@@ -11,10 +11,9 @@ interface Brain3DProps {
   onLoad?: () => void;
 }
 
-// The previous CDN URL (three.js examples/models/gltf/Brain.glb) does not exist (404).
-// Put a .glb file in public/models/ and set its path here (e.g. '/models/brain.glb')
-// to use a real model; with null the procedural brain below is rendered.
-const BRAIN_MODEL_URL: string | null = null;
+// Real model served from public/models/brain.glb. If the file is missing or fails to
+// parse, the procedural brain below is rendered instead. Set to null to skip loading.
+const BRAIN_MODEL_URL: string | null = '/models/brain.glb';
 
 const fallbackBrainGeometry = () => {
   const group = new THREE.Group();
