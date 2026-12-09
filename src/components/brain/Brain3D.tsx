@@ -106,9 +106,10 @@ const fallbackBrainGeometry = () => {
 const HOLO_UNIFORMS = {
   uTime: { value: 0 },
   uScanY: { value: 0 },
-  uBase: { value: new THREE.Color('#0b3a8c') },
-  uGlow: { value: new THREE.Color('#38bdf8') },
-  uScan: { value: new THREE.Color('#a5f3fc') },
+  uBase: { value: new THREE.Color('#3b6ff0') },
+  uGlow: { value: new THREE.Color('#7fb2ff') },
+  uAccent: { value: new THREE.Color('#9b7bff') },
+  uScan: { value: new THREE.Color('#38bdf8') },
 };
 
 const holoMaterial = () =>
@@ -116,8 +117,8 @@ const holoMaterial = () =>
     uniforms: HOLO_UNIFORMS,
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
+    blending: THREE.NormalBlending,
+    side: THREE.FrontSide,
     vertexShader: /* glsl */ `
       varying vec3 vNormal;
       varying vec3 vView;
@@ -134,6 +135,7 @@ const holoMaterial = () =>
     fragmentShader: /* glsl */ `
       uniform vec3 uBase;
       uniform vec3 uGlow;
+      uniform vec3 uAccent;
       uniform vec3 uScan;
       uniform float uScanY;
       uniform float uTime;
@@ -144,8 +146,10 @@ const holoMaterial = () =>
         float fresnel = pow(1.0 - abs(dot(vNormal, vView)), 2.2);
         float band = smoothstep(0.06, 0.0, abs(vWorld.y - uScanY));
         float lines = smoothstep(0.92, 1.0, sin(vWorld.y * 60.0 + uTime * 2.0) * 0.5 + 0.5) * 0.15;
-        vec3 color = uBase * 0.35 + uGlow * fresnel + uScan * band * 0.9 + uGlow * lines;
-        float alpha = clamp(0.12 + fresnel * 0.8 + band * 0.6 + lines, 0.0, 1.0);
+        // blue → violet across the brain, brighter at the silhouette, cyan scan band
+        vec3 tint = mix(uGlow, uAccent, smoothstep(-0.8, 1.2, vWorld.x + vWorld.y * 0.3));
+        vec3 color = mix(uBase, tint, fresnel) + uScan * band * 0.6 + tint * lines;
+        float alpha = clamp(0.10 + fresnel * 0.5 + band * 0.35 + lines, 0.0, 0.85);
         gl_FragColor = vec4(color, alpha);
       }
     `,
@@ -165,41 +169,16 @@ const pointCloudFrom = (geometry: THREE.BufferGeometry, stride = 3) => {
   return new THREE.Points(
     g,
     new THREE.PointsMaterial({
-      color: '#7dd3fc',
-      size: 0.012,
+      color: '#4f8cff',
+      size: 0.011,
       sizeAttenuation: true,
       transparent: true,
-      opacity: 0.7,
+      opacity: 0.35,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
     })
   );
 };
 
-const ambientParticles = (count = 350, radius = 2.2) => {
-  const positions = new Float32Array(count * 3);
-  for (let i = 0; i < count; i++) {
-    const r = radius * (0.7 + Math.random() * 0.6);
-    const theta = Math.random() * Math.PI * 2;
-    const phi = Math.acos(2 * Math.random() - 1);
-    positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-    positions[i * 3 + 1] = r * Math.cos(phi);
-    positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  return new THREE.Points(
-    g,
-    new THREE.PointsMaterial({
-      color: '#38bdf8',
-      size: 0.02,
-      transparent: true,
-      opacity: 0.5,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    })
-  );
-};
 
 export function Brain3D({
   className,
@@ -330,7 +309,7 @@ export function Brain3D({
         const box = new THREE.Box3().setFromObject(model);
         const center = box.getCenter(new THREE.Vector3());
         const size = box.getSize(new THREE.Vector3());
-        const scale = 2.5 / Math.max(size.x, size.y, size.z);
+        const scale = 3.1 / Math.max(size.x, size.y, size.z);
         model.scale.setScalar(scale);
         model.position.copy(center.multiplyScalar(-scale));
 
@@ -338,7 +317,6 @@ export function Brain3D({
         brain.add(model);
         brainRef.current = brain;
         scene.add(brain);
-        scene.add(ambientParticles());
         
         setLoading(false);
         onLoad?.();
@@ -400,16 +378,16 @@ export function Brain3D({
   return (
     <div
       ref={containerRef}
-      className={cn('relative w-full h-full min-h-[400px] rounded-2xl overflow-hidden bg-[radial-gradient(ellipse_at_center,#0c1f4a_0%,#020617_75%)]', className)}
+      className={cn('relative w-full h-full min-h-[400px] bg-transparent', className)}
       style={{ width: '100%', height: '100%' }}
       role="img"
       aria-label={loading ? 'Loading 3D brain model' : showControls ? 'Interactive 3D brain visualization. Drag to rotate, scroll to zoom.' : '3D brain visualization'}
     >
       {loading && (
-        <div className="absolute inset-0 flex items-center justify-center bg-surface-950 z-10">
+        <div className="absolute inset-0 flex items-center justify-center z-10">
           <div className="text-center">
             <div className="w-12 h-12 border-3 border-primary-500 border-t-transparent rounded-full animate-spin mb-4 mx-auto" />
-            <p className="text-surface-300">Loading brain model...</p>
+            <p className="text-surface-500">Loading brain model...</p>
           </div>
         </div>
       )}
@@ -435,30 +413,6 @@ export function BrainHero({
         autoRotate={true}
         showControls={false}
       />
-            <div className="absolute bottom-0 left-0 right-0 p-4 text-center">
-        <p className="text-xs text-surface-400">
-          {/* CC-BY-4.0 attribution required by the model's license */}
-          Model:{' '}
-          <a
-            href="https://sketchfab.com/3d-models/human-brain-c9c9d4d671b94345952d012cc2ea7a24"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline hover:text-surface-200"
-          >
-            “Human Brain” by agher08
-          </a>{' '}
-          (
-          <a
-            href="https://creativecommons.org/licenses/by/4.0/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline hover:text-surface-200"
-          >
-            CC BY 4.0
-          </a>
-          ), restyled
-        </p>
-      </div>
     </div>
   );
 }

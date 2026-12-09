@@ -71,8 +71,35 @@ export function HomePage() {
       </nav>
 
       <main>
-        <section className="relative pt-20 pb-32 lg:pt-32 lg:pb-40 overflow-hidden" aria-labelledby="hero-title">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section
+          className="relative pt-20 pb-32 lg:pt-32 lg:pb-40 overflow-hidden bg-[linear-gradient(120deg,#dbe6fa_0%,#e8effc_40%,#dde8fb_70%,#eef3fd_100%)]"
+          aria-labelledby="hero-title"
+        >
+          {/* Soft white light waves behind the hero */}
+          <svg
+            className="absolute inset-0 w-full h-full pointer-events-none"
+            viewBox="0 0 1440 800"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <filter id="hero-wave-blur" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="22" />
+              </filter>
+              <linearGradient id="hero-wave-fade" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
+                <stop offset="45%" stopColor="#ffffff" stopOpacity="0.9" />
+                <stop offset="100%" stopColor="#ffffff" stopOpacity="0.2" />
+              </linearGradient>
+            </defs>
+            <g filter="url(#hero-wave-blur)">
+              <path d="M-200 820 C 250 600, 520 700, 860 420 S 1350 60, 1700 -40 L 1700 60 C 1350 160, 1150 420, 880 560 S 300 760, -200 900 Z" fill="url(#hero-wave-fade)" opacity="1" />
+              <path d="M-200 520 C 200 420, 480 470, 760 300 S 1200 0, 1600 -120 L 1640 -40 C 1250 80, 1020 300, 780 400 S 250 560, -200 620 Z" fill="#ffffff" opacity="0.75" />
+              <path d="M300 900 C 640 760, 900 760, 1160 560 S 1500 300, 1700 240 L 1700 330 C 1480 380, 1300 600, 1120 700 S 700 880, 420 960 Z" fill="#ffffff" opacity="0.85" />
+            </g>
+          </svg>
+
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="lg:grid lg:grid-cols-2 lg:gap-16 lg:items-center">
               <div className="text-center lg:text-left">
                 <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-sm font-medium mb-6">
@@ -269,9 +296,30 @@ export function HomePage() {
             </nav>
           </div>
           <div className="border-t border-surface-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-sm text-surface-500">
-              Research prototype — not for real clinical use without validation.
-            </p>
+            <div className="text-sm text-surface-500 space-y-1">
+              <p>Research prototype — not for real clinical use without validation.</p>
+              <p className="text-xs">
+                3D brain model:{' '}
+                <a
+                  href="https://sketchfab.com/3d-models/human-brain-c9c9d4d671b94345952d012cc2ea7a24"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-white"
+                >
+                  “Human Brain” by agher08
+                </a>
+                , licensed{' '}
+                <a
+                  href="https://creativecommons.org/licenses/by/4.0/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-white"
+                >
+                  CC BY 4.0
+                </a>{' '}
+                (restyled).
+              </p>
+            </div>
             <p className="text-sm text-surface-500">
               © 2024 MOGvisitAI. Palestine Technical University – Kadoorie.
             </p>
