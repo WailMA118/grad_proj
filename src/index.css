@@ -444,3 +444,28 @@
 .ring-offset-white {
   --tw-ring-offset-color: white;
 }
+/* Hero illustration (HeroVisual) */
+.hero-tilt {
+  transform: perspective(1200px) rotateY(var(--hv-ry, 0deg)) rotateX(var(--hv-rx, 0deg));
+  transition: transform 0.4s ease-out;
+}
+
+/* Uses the independent `translate` property so it combines with the tilt transform */
+.hero-float {
+  animation: heroFloat 7s ease-in-out infinite;
+}
+
+@keyframes heroFloat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
+}
+
+/* Feather the artwork's edges so it melts into the hero background */
+.hero-art {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 9%, #000 95%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 9%, #000 95%, transparent 100%);
+  mask-composite: intersect;
+}

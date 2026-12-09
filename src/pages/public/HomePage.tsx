@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
-import { BrainHero } from '../../components/brain/Brain3D';
+import { HeroVisual } from '../../components/hero/HeroVisual';
 import { ArrowRight, Shield, Brain, Users, Clock, CheckCircle } from 'lucide-react';
 
 const features = [
@@ -142,7 +142,7 @@ export function HomePage() {
               </div>
 
               <div className="mt-12 lg:mt-0 relative">
-                <BrainHero autoRotate={true} showControls={false} />
+                <HeroVisual className="lg:w-[125%] lg:max-w-none lg:mx-0 lg:-mr-[25%]" />
               </div>
             </div>
           </div>
@@ -298,27 +298,6 @@ export function HomePage() {
           <div className="border-t border-surface-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="text-sm text-surface-500 space-y-1">
               <p>Research prototype — not for real clinical use without validation.</p>
-              <p className="text-xs">
-                3D brain model:{' '}
-                <a
-                  href="https://sketchfab.com/3d-models/human-brain-c9c9d4d671b94345952d012cc2ea7a24"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline hover:text-white"
-                >
-                  “Human Brain” by agher08
-                </a>
-                , licensed{' '}
-                <a
-                  href="https://creativecommons.org/licenses/by/4.0/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline hover:text-white"
-                >
-                  CC BY 4.0
-                </a>{' '}
-                (restyled).
-              </p>
             </div>
             <p className="text-sm text-surface-500">
               © 2024 MOGvisitAI. Palestine Technical University – Kadoorie.
