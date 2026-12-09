@@ -10,8 +10,7 @@ import { Select } from '../../components/ui/Dropdown';
 import { Card } from '../../components/ui/Card';
 import { Alert } from '../../components/ui/Alert';
 import { Avatar } from '../../components/ui/Avatar';
-import { AlertTriangle, CheckCircle, User, Mail, Calendar, MapPin, Save } from 'lucide-react';
-import { cn } from '../../utils/cn';
+import { AlertTriangle, CheckCircle, User, Save } from 'lucide-react';
 
 const profileSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
@@ -40,7 +39,7 @@ export function PatientProfile() {
     reset,
     setValue,
     watch,
-    formState: { errors, isDirty },
+    formState: { errors },
   } = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
@@ -61,7 +60,7 @@ export function PatientProfile() {
     setIsSaving(true);
     
     try {
-      await api.patients.update(user!.userID, data);
+      await api.patients.update(user!.userID, { ...data, phoneNumber: data.phoneNumber ? [data.phoneNumber] : undefined });
       setSuccess(true);
       setIsEditing(false);
       setTimeout(() => setSuccess(false), 3000);

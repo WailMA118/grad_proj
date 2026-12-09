@@ -4,14 +4,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api/client';
+import type { Doctor } from '../../types';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Dropdown';
 import { Card } from '../../components/ui/Card';
 import { Alert } from '../../components/ui/Alert';
 import { Avatar } from '../../components/ui/Avatar';
-import { AlertTriangle, CheckCircle, User, Mail, Save, Stethoscope } from 'lucide-react';
-import { cn } from '../../utils/cn';
+import { AlertTriangle, CheckCircle, User, Save, Stethoscope } from 'lucide-react';
 
 const profileSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
@@ -53,7 +53,7 @@ export function DoctorProfile() {
     setIsSaving(true);
     
     try {
-      await api.doctors.update(user!.userID, data);
+      await api.doctors.update(user!.userID, { ...data, phoneNumber: data.phoneNumber ? [data.phoneNumber] : undefined });
       setSuccess(true);
       setIsEditing(false);
       setTimeout(() => setSuccess(false), 3000);
@@ -98,7 +98,7 @@ export function DoctorProfile() {
               Dr. {user?.firstName} {user?.lastName}
             </h2>
             <p className="text-surface-500 capitalize">{user?.role}</p>
-            <p className="text-sm text-surface-400 mt-1">{user?.specialization || 'Neurology'}</p>
+            <p className="text-sm text-surface-400 mt-1">{(user as Doctor | null)?.specialization || 'Neurology'}</p>
             <p className="text-sm text-surface-400 mt-1">Doctor ID: {user?.userID}</p>
           </div>
         </div>
@@ -184,7 +184,7 @@ export function DoctorProfile() {
               </div>
               <div>
                 <label className="text-sm font-medium text-surface-500 mb-1">Specialization</label>
-                <p className="text-surface-900">{user?.specialization || 'Neurology'}</p>
+                <p className="text-surface-900">{(user as Doctor | null)?.specialization || 'Neurology'}</p>
               </div>
             </div>
 

@@ -1,19 +1,17 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api/client';
+import type { Patient } from '../../types';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
 import { Table, TableSkeleton } from '../../components/ui/Table';
 import { Avatar } from '../../components/ui/Avatar';
 import { Plus, Search, ChevronLeft, ChevronRight } from 'lucide-react';
-import { cn } from '../../utils/cn';
 
 interface SecretaryPatientsProps {
-  patients: Array<{ userID: number; fullName: string; email: string; dateOfBirth: string; gender: string; address: string; ethnicity: string; isActive?: boolean }>;
+  patients: Patient[];
 }
 
 export function SecretaryPatients({ patients: initialPatients }: SecretaryPatientsProps) {
@@ -25,7 +23,7 @@ export function SecretaryPatients({ patients: initialPatients }: SecretaryPatien
   const { data: patientsData, isLoading } = useQuery({
     queryKey: ['secretary-patients', search, page],
     queryFn: () => api.patients.list(page, pageSize, search),
-    initialData: { data: { data: initialPatients, total: initialPatients.length, page: 1, pageSize, totalPages: 1 } },
+    initialData: { data: { data: initialPatients, total: initialPatients.length, page: 1, pageSize, totalPages: 1 }, error: null, success: true },
   });
 
   const allPatients = patientsData?.data?.data || [];

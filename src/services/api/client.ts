@@ -17,22 +17,17 @@ import type {
   MedicalTest,
   TestResult,
   LabMeasurement,
-  TestRequest,
   Notification,
   Prediction,
-  PredictionData,
-  PredictionExplanation,
-  Recommendation,
   MedicalReport,
   UploadedRecord,
   PredictionReadiness,
   LoginCredentials,
   ApiResponse,
   PaginatedResponse,
-  Role,
 } from '../../types';
 
-const API_BASE = '/api';
+
 const MOCK_DELAY = 300;
 
 async function mockFetch<T>(data: T, delay = MOCK_DELAY): Promise<T> {
@@ -142,7 +137,7 @@ export const api = {
       return mockFetch({ data: { ...data, recordID } as MedicalRecord, error: null, success: true });
     },
     
-    validate: async (recordID: number): Promise<ApiResponse<{ valid: boolean; issues: string[] }>> => {
+    validate: async (_recordID: number): Promise<ApiResponse<{ valid: boolean; issues: string[] }>> => {
       return mockFetch({ data: { valid: true, issues: [] }, error: null, success: true });
     },
   },
@@ -286,7 +281,7 @@ export const api = {
       }, 1000);
     },
     
-    delete: async (documentID: number): Promise<ApiResponse<void>> => {
+    delete: async (_documentID: number): Promise<ApiResponse<void>> => {
       return mockFetch({ data: null, error: null, success: true });
     },
   },
@@ -339,7 +334,7 @@ export const api = {
       return mockFetch({ data: { ...data, appointmentID: id } as Appointment, error: null, success: true });
     },
     
-    delete: async (id: number): Promise<ApiResponse<void>> => {
+    delete: async (_id: number): Promise<ApiResponse<void>> => {
       return mockFetch({ data: null, error: null, success: true });
     },
   },
@@ -380,7 +375,7 @@ export const api = {
       return mockFetch({ data: notifications, error: null, success: true });
     },
     
-    markRead: async (notificationID: number): Promise<ApiResponse<void>> => {
+    markRead: async (_notificationID: number): Promise<ApiResponse<void>> => {
       return mockFetch({ data: null, error: null, success: true });
     },
   },

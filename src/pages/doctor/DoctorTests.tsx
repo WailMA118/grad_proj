@@ -4,15 +4,14 @@ import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api/client';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
+import { Input, Textarea } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Dropdown';
 import { Badge } from '../../components/ui/Badge';
 import { Table, TableSkeleton } from '../../components/ui/Table';
 import { Modal } from '../../components/ui/Modal';
 import { Alert } from '../../components/ui/Alert';
 import { format } from 'date-fns';
-import { FlaskConical, Plus, Search, Eye, FileText, Upload, AlertTriangle } from 'lucide-react';
-import { cn } from '../../utils/cn';
+import { FlaskConical, Plus, Search, Eye, FileText, AlertTriangle } from 'lucide-react';
 
 export function DoctorTests() {
   const { user } = useAuth();
@@ -25,7 +24,7 @@ export function DoctorTests() {
     enabled: !!doctorId,
   });
 
-  const { data: testResults, isLoading: resultsLoading } = useQuery({
+  useQuery({
     queryKey: ['doctor-test-results'],
     queryFn: () => Promise.resolve({ data: [], error: null, success: true } as any),
   });
@@ -33,8 +32,7 @@ export function DoctorTests() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [isRequestOpen, setIsRequestOpen] = useState(false);
-  const [requesting, setRequesting] = useState(false);
-  const [selectedTest, setSelectedTest] = useState<typeof tests?.data?.[0] | null>(null);
+  const [requesting] = useState(false);
 
   const allTests = tests?.data || [];
   const filteredTests = allTests.filter(test => {
@@ -47,7 +45,7 @@ export function DoctorTests() {
 
   const requestMutation = useMutation({
     mutationFn: (data: { visitID: number; testName: string; testType: string; notes?: string }) => 
-      api.tests.request({ ...data, doctorID: doctorId! }),
+      api.tests.request({ ...data, doctorID: doctorId!, requestDate: new Date().toISOString(), status: 'requested' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['doctor-tests', doctorId] });
       setIsRequestOpen(false);
@@ -206,7 +204,7 @@ export function DoctorTests() {
             required
           />
 
-          <Input label="Notes" type="textarea" placeholder="Clinical indication, urgency, special instructions..." rows={3} />
+          <Textarea label="Notes" placeholder="Clinical indication, urgency, special instructions..." rows={3} />
 
           <div className="flex justify-end gap-3 pt-4 border-t border-surface-200">
             <Button type="button" variant="outline" onClick={() => setIsRequestOpen(false)} disabled={requesting}>

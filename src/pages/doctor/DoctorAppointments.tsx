@@ -4,12 +4,10 @@ import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api/client';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
 import { Table, TableSkeleton } from '../../components/ui/Table';
 import { format } from 'date-fns';
-import { Calendar, Search, Clock } from 'lucide-react';
-import { cn } from '../../utils/cn';
+import { Calendar, Search } from 'lucide-react';
 
 export function DoctorAppointments() {
   const { user } = useAuth();
@@ -129,7 +127,7 @@ export function DoctorAppointments() {
               {
                 key: 'actions',
                 header: 'Actions',
-                render: (apt) => (
+                render: (_apt) => (
                   <Button variant="ghost" size="sm" onClick={() => {}}>
                     View Record
                   </Button>

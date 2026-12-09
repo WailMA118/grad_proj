@@ -8,7 +8,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Card } from '../../components/ui/Card';
 import { Alert } from '../../components/ui/Alert';
-import { Brain, Mail, Lock, Eye, EyeOff, ArrowLeft, CheckCircle } from 'lucide-react';
+import { Brain, Mail, Eye, EyeOff, CheckCircle } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
 const loginSchema = z.object({
@@ -39,7 +39,6 @@ export function LoginPage() {
   const {
     register,
     handleSubmit,
-    watch,
     formState: { errors },
   } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
@@ -53,9 +52,9 @@ export function LoginPage() {
     setIsLoading(true);
     
     try {
-      const success = await login(data.email, data.password, data.rememberMe);
-      if (success) {
-        navigate('/');
+      const user = await login(data.email, data.password, data.rememberMe);
+      if (user) {
+        navigate(`/${user.role}/dashboard`, { replace: true });
       } else {
         setError('Invalid email or password. Please try again.');
       }
@@ -72,9 +71,9 @@ export function LoginPage() {
     setIsLoading(true);
     
     try {
-      const success = await login(account.email, account.password, false);
-      if (success) {
-        navigate('/');
+      const user = await login(account.email, account.password, false);
+      if (user) {
+        navigate(`/${user.role}/dashboard`, { replace: true });
       } else {
         setError('Demo login failed. Please try again.');
       }

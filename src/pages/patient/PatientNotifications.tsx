@@ -5,7 +5,7 @@ import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { format } from 'date-fns';
-import { Bell, Check, Mail, Calendar, FlaskConical, Brain, AlertTriangle } from 'lucide-react';
+import { Bell, Check, Calendar, FlaskConical, Brain } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
 const notificationIcons: Record<string, React.ComponentType<{ className?: string }>> = {

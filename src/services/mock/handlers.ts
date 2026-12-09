@@ -102,7 +102,7 @@ export const handlers = [
 
   http.post(`${API_BASE}/patients`, async ({ request }) => {
     await delay(300);
-    const body = await request.json();
+    const body = (await request.json()) as Record<string, unknown>;
     const newPatient = { ...body, userID: Date.now(), recordID: Date.now() };
     return HttpResponse.json({ data: newPatient, error: null, success: true });
   }),
@@ -110,7 +110,7 @@ export const handlers = [
   http.put(`${API_BASE}/patients/:id`, async ({ params, request }) => {
     await delay(300);
     const id = parseInt(params.id as string, 10);
-    const body = await request.json();
+    const body = (await request.json()) as Record<string, unknown>;
     return HttpResponse.json({ data: { ...body, userID: id }, error: null, success: true });
   }),
 
@@ -138,11 +138,11 @@ export const handlers = [
 
   http.put(`${API_BASE}/patients/:id/record`, async ({ params, request }) => {
     await delay(300);
-    const body = await request.json();
+    const body = (await request.json()) as Record<string, unknown>;
     return HttpResponse.json({ data: { ...body, recordID: parseInt(params.id as string, 10) }, error: null, success: true });
   }),
 
-  http.post(`${API_BASE}/patients/:id/record/validate`, async ({ params }) => {
+  http.post(`${API_BASE}/patients/:id/record/validate`, async () => {
     await delay(300);
     return HttpResponse.json({ data: { valid: true, issues: [] }, error: null, success: true });
   }),
@@ -225,13 +225,13 @@ export const handlers = [
 
   http.post(`${API_BASE}/treatments`, async ({ request }) => {
     await delay(300);
-    const body = await request.json();
+    const body = (await request.json()) as Record<string, unknown>;
     return HttpResponse.json({ data: { ...body, treatmentID: Date.now() }, error: null, success: true });
   }),
 
   http.put(`${API_BASE}/treatments/:id`, async ({ params, request }) => {
     await delay(300);
-    const body = await request.json();
+    const body = (await request.json()) as Record<string, unknown>;
     return HttpResponse.json({ data: { ...body, treatmentID: parseInt(params.id as string, 10) }, error: null, success: true });
   }),
 
@@ -318,13 +318,13 @@ export const handlers = [
 
   http.post(`${API_BASE}/appointments`, async ({ request }) => {
     await delay(300);
-    const body = await request.json();
+    const body = (await request.json()) as Record<string, unknown>;
     return HttpResponse.json({ data: { ...body, appointmentID: Date.now() }, error: null, success: true });
   }),
 
   http.put(`${API_BASE}/appointments/:id`, async ({ params, request }) => {
     await delay(300);
-    const body = await request.json();
+    const body = (await request.json()) as Record<string, unknown>;
     return HttpResponse.json({ data: { ...body, appointmentID: parseInt(params.id as string, 10) }, error: null, success: true });
   }),
 
@@ -350,7 +350,7 @@ export const handlers = [
 
   http.post(`${API_BASE}/tests`, async ({ request }) => {
     await delay(300);
-    const body = await request.json();
+    const body = (await request.json()) as Record<string, unknown>;
     return HttpResponse.json({ data: { ...body, testID: Date.now() }, error: null, success: true });
   }),
 
@@ -363,7 +363,7 @@ export const handlers = [
 
   http.post(`${API_BASE}/tests/:id/results`, async ({ params, request }) => {
     await delay(300);
-    const body = await request.json();
+    const body = (await request.json()) as Record<string, unknown>;
     return HttpResponse.json({ data: { ...body, resultID: Date.now(), testID: parseInt(params.id as string, 10) }, error: null, success: true });
   }),
 
@@ -441,7 +441,7 @@ export const handlers = [
     return HttpResponse.json({ data: null, error: 'Not found', success: false }, { status: 404 });
   }),
 
-  http.get(`${API_BASE}/patients/:id/predictions/compare`, async ({ params, request }) => {
+  http.get(`${API_BASE}/patients/:id/predictions/compare`, async ({ request }) => {
     await delay(200);
     const url = new URL(request.url);
     const ids = url.searchParams.get('ids')?.split(',').map(Number) || [];

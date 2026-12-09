@@ -1,5 +1,4 @@
 import type {
-  User,
   Patient,
   Doctor,
   Secretary,
@@ -23,29 +22,12 @@ import type {
   AttackSymptom,
   TreatmentEpisode,
   LabMeasurement,
-  TestRequest,
   UploadedRecord,
   RiskLevel,
-  PredictionStatus,
-  AppointmentStatus,
-  TestStatus,
 } from '../../types';
 
 const now = new Date();
 const formatDate = (date: Date) => date.toISOString().split('T')[0];
-const formatDateTime = (date: Date) => date.toISOString();
-
-const addDays = (date: Date, days: number) => {
-  const result = new Date(date);
-  result.setDate(result.getDate() + days);
-  return result;
-};
-
-const addMonths = (date: Date, months: number) => {
-  const result = new Date(date);
-  result.setMonth(result.getMonth() + months);
-  return result;
-};
 
 export const mockUsers: (Patient | Doctor | Secretary)[] = [
   {

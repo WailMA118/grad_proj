@@ -9,8 +9,7 @@ import { Badge } from '../../components/ui/Badge';
 import { Table, TableSkeleton } from '../../components/ui/Table';
 import { Alert } from '../../components/ui/Alert';
 import { format } from 'date-fns';
-import { Brain, Plus, Search, Eye, FileText, Save, CheckCircle, BarChart2, ChevronLeft, ChevronRight } from 'lucide-react';
-import { cn } from '../../utils/cn';
+import { Brain, Plus, Eye, Save, CheckCircle, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export function DoctorPredictions() {
   const { user } = useAuth();
@@ -29,7 +28,7 @@ export function DoctorPredictions() {
 
   const { data: predictions, isLoading } = useQuery({
     queryKey: ['doctor-predictions', selectedPatientId, page],
-    queryFn: () => selectedPatientId ? api.predictions.listByPatient(selectedPatientId, false) : Promise.resolve({ data: { data: [], total: 0, page: 1, pageSize, totalPages: 1 } }),
+    queryFn: () => api.predictions.listByPatient(selectedPatientId!, false),
     enabled: !!selectedPatientId,
   });
 
@@ -126,8 +125,10 @@ export function DoctorPredictions() {
   }
 
   const patient = patientList.find(p => p.userID === selectedPatientId);
-  const allPredictions = predictions?.data?.data || [];
-  const totalPages = predictions?.data?.totalPages || 1;
+  // listByPatient returns ApiResponse<Prediction[]> (not paginated): paginate client-side
+  const patientPredictions = predictions?.data || [];
+  const totalPages = Math.max(1, Math.ceil(patientPredictions.length / pageSize));
+  const allPredictions = patientPredictions.slice((page - 1) * pageSize, page * pageSize);
 
   return (
     <div className="space-y-6">

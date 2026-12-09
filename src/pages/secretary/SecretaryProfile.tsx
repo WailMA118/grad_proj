@@ -9,8 +9,7 @@ import { Input } from '../../components/ui/Input';
 import { Card } from '../../components/ui/Card';
 import { Alert } from '../../components/ui/Alert';
 import { Avatar } from '../../components/ui/Avatar';
-import { AlertTriangle, CheckCircle, User, Mail, Save } from 'lucide-react';
-import { cn } from '../../utils/cn';
+import { AlertTriangle, CheckCircle, User, Save } from 'lucide-react';
 
 const profileSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
@@ -32,8 +31,6 @@ export function SecretaryProfile() {
     register,
     handleSubmit,
     reset,
-    setValue,
-    watch,
     formState: { errors },
   } = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
@@ -50,7 +47,7 @@ export function SecretaryProfile() {
     setIsSaving(true);
     
     try {
-      await api.secretaries.update(user!.userID, data);
+      await api.secretaries.update(user!.userID, { ...data, phoneNumber: data.phoneNumber ? [data.phoneNumber] : undefined });
       setSuccess(true);
       setIsEditing(false);
       setTimeout(() => setSuccess(false), 3000);

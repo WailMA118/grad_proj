@@ -1,17 +1,16 @@
 import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api/client';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
-import { Table, TableSkeleton, SimpleTable } from '../../components/ui/Table';
+import { Table, TableSkeleton } from '../../components/ui/Table';
 import { Alert } from '../../components/ui/Alert';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../components/ui/Tabs';
 import { Modal } from '../../components/ui/Modal';
 import { format } from 'date-fns';
-import { ArrowLeft, Brain, FileText, Calendar, FlaskConical, Upload, AlertTriangle, CheckCircle, Save, Eye, Plus, Edit, Trash2 } from 'lucide-react';
+import { ArrowLeft, Brain, FileText, Calendar, FlaskConical, Upload, AlertTriangle, CheckCircle, Save, Eye, Plus, Edit } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
 const tabs = [
@@ -29,20 +28,20 @@ type TabId = typeof tabs[number]['id'];
 
 export function DoctorPatientRecord() {
   const { patientId } = useParams<{ patientId: string }>();
-  const { user } = useAuth();
+  
   const [activeTab, setActiveTab] = useState<TabId>('overview');
   const [isValidateOpen, setIsValidateOpen] = useState(false);
   const [validating, setValidating] = useState(false);
 
   const pid = parseInt(patientId || '0', 10);
 
-  const { data: patient, isLoading: patientLoading } = useQuery({
+  const { data: patient, } = useQuery({
     queryKey: ['patient', pid],
     queryFn: () => api.patients.get(pid),
     enabled: !!pid,
   });
 
-  const { data: record, isLoading: recordLoading } = useQuery({
+  const { data: record, } = useQuery({
     queryKey: ['record', pid],
     queryFn: () => api.records.get(pid),
     enabled: !!pid,
@@ -99,7 +98,7 @@ export function DoctorPatientRecord() {
   const handleValidate = async () => {
     setValidating(true);
     try {
-      await api.records.validate(record?.recordID || 0);
+      await api.records.validate(record?.data?.recordID || 0);
       alert('Record validated successfully!');
       setIsValidateOpen(false);
     } catch {
@@ -154,7 +153,7 @@ export function DoctorPatientRecord() {
         )}
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)}>
         <TabsList className="grid w-full grid-cols-4 sm:grid-cols-8 gap-1">
           {tabs.map((tab) => (
             <TabsTrigger key={tab.id} value={tab.id} className="gap-1.5">
@@ -195,7 +194,7 @@ export function DoctorPatientRecord() {
                 <p className="text-surface-500 text-center py-4">No clinical visits recorded</p>
               ) : (
                 <Table
-                  data={visits.data.slice(0, 5)}
+                  data={(visits?.data ?? []).slice(0, 5)}
                   keyExtractor={(v) => v.id}
                   columns={[
                     { key: 'date', header: 'Date', render: (v) => format(new Date(v.visitDate), 'MMM d, yyyy') },
@@ -219,7 +218,7 @@ export function DoctorPatientRecord() {
                 <p className="text-surface-500 text-center py-4">No attacks/relapses recorded</p>
               ) : (
                 <Table
-                  data={attacks.data}
+                  data={attacks?.data ?? []}
                   keyExtractor={(a) => a.id}
                   columns={[
                     { key: 'date', header: 'Date', render: (a) => format(new Date(a.attackDate), 'MMM d, yyyy') },
@@ -249,7 +248,7 @@ export function DoctorPatientRecord() {
                 <p className="text-surface-500 text-center py-4">No clinical events recorded</p>
               ) : (
                 <Table
-                  data={attacks.data}
+                  data={attacks?.data ?? []}
                   keyExtractor={(a) => a.id}
                   columns={[
                     { key: 'date', header: 'Date', render: (a) => format(new Date(a.attackDate), 'MMM d, yyyy') },
@@ -278,7 +277,7 @@ export function DoctorPatientRecord() {
                 <p className="text-surface-500 text-center py-4">No lab results recorded</p>
               ) : (
                 <Table
-                  data={labs.data}
+                  data={labs?.data ?? []}
                   keyExtractor={(l) => l.labID}
                   columns={[
                     { key: 'name', header: 'Test', render: (l) => l.testName },
@@ -303,7 +302,7 @@ export function DoctorPatientRecord() {
                 <p className="text-surface-500 text-center py-4">No treatments recorded</p>
               ) : (
                 <Table
-                  data={treatments.data}
+                  data={treatments?.data ?? []}
                   keyExtractor={(t) => t.treatmentID}
                   columns={[
                     { key: 'name', header: 'Treatment', render: (t) => t.treatmentName },
@@ -333,7 +332,7 @@ export function DoctorPatientRecord() {
                 <p className="text-surface-500 text-center py-4">No documents uploaded</p>
               ) : (
                 <Table
-                  data={documents.data}
+                  data={documents?.data ?? []}
                   keyExtractor={(d) => d.documentID}
                   columns={[
                     { key: 'name', header: 'Document', render: (d) => (
@@ -349,7 +348,7 @@ export function DoctorPatientRecord() {
                     )},
                     { key: 'source', header: 'Source', render: (d) => d.source },
                     { key: 'type', header: 'Type', render: (d) => <Badge variant={d.type === 'MRI' ? 'info' : 'default'}>{d.type}</Badge> },
-                    { key: 'actions', header: 'Actions', render: (d) => (
+                    { key: 'actions', header: 'Actions', render: (_d) => (
                       <div className="flex items-center gap-1">
                         <Button variant="ghost" size="sm"><Eye className="w-4 h-4" /></Button>
                         <Button variant="ghost" size="sm" disabled><Edit className="w-4 h-4" /></Button>
@@ -378,7 +377,7 @@ export function DoctorPatientRecord() {
                 <p className="text-surface-500 text-center py-4">No MRI studies recorded</p>
               ) : (
                 <Table
-                  data={mriStudies.data}
+                  data={mriStudies?.data ?? []}
                   keyExtractor={(m) => m.id}
                   columns={[
                     { key: 'date', header: 'Study Date', render: (m) => format(new Date(m.studyDate), 'MMM d, yyyy') },
@@ -410,7 +409,7 @@ export function DoctorPatientRecord() {
                 <p className="text-surface-500 text-center py-4">No tests requested</p>
               ) : (
                 <Table
-                  data={tests.data}
+                  data={tests?.data ?? []}
                   keyExtractor={(t) => t.testID}
                   columns={[
                     { key: 'name', header: 'Test', render: (t) => t.testName },
@@ -468,7 +467,7 @@ export function DoctorPatientRecord() {
                 </div>
               ) : (
                 <Table
-                  data={predictions.data}
+                  data={predictions?.data ?? []}
                   keyExtractor={(p) => p.predictionID}
                   columns={[
                     { key: 'date', header: 'Date', render: (p) => format(new Date(p.predictionDate), 'MMM d, yyyy') },

@@ -4,6 +4,7 @@ import { api } from '../../services/api/client';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { Alert } from '../../components/ui/Alert';
+import { Button } from '../../components/ui/Button';
 import { format } from 'date-fns';
 import { Brain, AlertTriangle, CheckCircle, Clock, FileText, ChevronDown, ChevronUp } from 'lucide-react';
 import { useState } from 'react';

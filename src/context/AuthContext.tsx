@@ -4,7 +4,7 @@ import type { User, Role, AuthState } from '../types';
 import { api } from '../services/api/client';
 
 interface AuthContextType extends AuthState {
-  login: (email: string, password: string, rememberMe?: boolean) => Promise<boolean>;
+  login: (email: string, password: string, rememberMe?: boolean) => Promise<User | null>;
   logout: () => void;
   hasRole: (roles: Role[]) => boolean;
 }
@@ -20,7 +20,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const checkAuth = useCallback(async () => {
     try {
-      const stored = localStorage.getItem('mogvisit_user');
+      const stored = localStorage.getItem('mogvisit_user') ?? sessionStorage.getItem('mogvisit_user');
       if (stored) {
         const user = JSON.parse(stored) as User;
         setState({ user, isAuthenticated: true, isLoading: false });
@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     checkAuth();
   }, [checkAuth]);
 
-  const login = async (email: string, password: string, rememberMe = false): Promise<boolean> => {
+  const login = async (email: string, password: string, rememberMe = false): Promise<User | null> => {
     setState(prev => ({ ...prev, isLoading: true }));
     try {
       const response = await api.auth.login({ email, password, rememberMe });
@@ -53,13 +53,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           sessionStorage.setItem('mogvisit_user', JSON.stringify(user));
         }
         setState({ user, isAuthenticated: true, isLoading: false });
-        return true;
+        return user;
       }
       setState(prev => ({ ...prev, isLoading: false }));
-      return false;
+      return null;
     } catch {
       setState(prev => ({ ...prev, isLoading: false }));
-      return false;
+      return null;
     }
   };
 

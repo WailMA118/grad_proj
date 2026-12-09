@@ -50,7 +50,7 @@ function RequireAuth({ allowedRoles }: { allowedRoles: ('patient' | 'secretary' 
 }
 
 function RequireGuest() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
   
   if (isLoading) {
     return (
@@ -61,37 +61,9 @@ function RequireGuest() {
   }
   
   if (isAuthenticated) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={user ? `/${user.role}/dashboard` : '/'} replace />;
   }
   
-  return <Outlet />;
-}
-
-function PatientLayout() {
-  return (
-    <Layout>
-      <Outlet />
-    </Layout>
-  );
-}
-
-function SecretaryLayout() {
-  return (
-    <Layout>
-      <Outlet />
-    </Layout>
-  );
-}
-
-function DoctorLayout() {
-  return (
-    <Layout>
-      <Outlet />
-    </Layout>
-  );
-}
-
-function PublicLayout() {
   return <Outlet />;
 }
 
@@ -113,7 +85,7 @@ function AppRoutes() {
         <Route path="/login" element={<LoginPage />} />
       </Route>
       
-      <Route path="/" element={<Outlet />} />
+      <Route path="/" element={<HomePage />} />
       
       <Route element={<RequireAuth allowedRoles={['patient']} />}>
         <Route element={<Layout />}>

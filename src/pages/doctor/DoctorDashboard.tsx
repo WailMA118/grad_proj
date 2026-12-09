@@ -3,17 +3,16 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api/client';
 import { Card } from '../../components/ui/Card';
-import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
-import { Table, TableSkeleton } from '../../components/ui/Table';
+import { TableSkeleton } from '../../components/ui/Table';
 import { format } from 'date-fns';
-import { Users, Calendar, FileText, Brain, FlaskConical, AlertTriangle, Clock, Plus } from 'lucide-react';
+import { Users, Calendar, Brain, FlaskConical, AlertTriangle } from 'lucide-react';
 
 export function DoctorDashboard() {
   const { user } = useAuth();
   const doctorId = user?.userID;
 
-  const { data: patients, isLoading: patientsLoading } = useQuery({
+  const { data: patients, } = useQuery({
     queryKey: ['doctor-patients', doctorId],
     queryFn: () => api.patients.list(),
   });
@@ -40,7 +39,7 @@ export function DoctorDashboard() {
 
   const pendingTests = tests?.data?.filter(t => t.status === 'requested' || t.status === 'result_available').slice(0, 5) || [];
 
-  const pendingValidation = patients?.data?.data?.filter(p => {
+  const pendingValidation = patients?.data?.data?.filter(_p => {
     // In real app, check if record needs validation
     return false;
   }).slice(0, 3) || [];

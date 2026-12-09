@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { api } from '../../services/api/client';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -10,7 +10,6 @@ import { Select } from '../../components/ui/Dropdown';
 import { Card } from '../../components/ui/Card';
 import { Alert } from '../../components/ui/Alert';
 import { ArrowLeft, UserPlus, CheckCircle } from 'lucide-react';
-import { cn } from '../../utils/cn';
 
 const newPatientSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
@@ -28,7 +27,7 @@ const newPatientSchema = z.object({
 type NewPatientForm = z.infer<typeof newPatientSchema>;
 
 export function SecretaryNewPatient() {
-  const navigate = useNavigate();
+  
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);

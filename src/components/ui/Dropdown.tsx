@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import type { ReactNode } from 'react';
+import type { ReactNode, ReactElement, Ref } from 'react';
 import { cn } from '../../utils/cn';
 import { ChevronDown } from 'lucide-react';
 import { Button } from './Button';
@@ -31,7 +31,7 @@ export function Dropdown({
 }: DropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -72,11 +72,11 @@ export function Dropdown({
     end: 'right-0',
   };
 
-  const triggerElement = typeof trigger === 'object' && trigger !== null && 'props' in trigger && trigger.props?.onClick
+  const triggerElement = typeof trigger === 'object' && trigger !== null && 'props' in trigger && (trigger as ReactElement<{ onClick?: unknown }>).props?.onClick
     ? trigger
     : (
       <Button
-        ref={triggerRef}
+        ref={triggerRef as Ref<HTMLButtonElement>}
         variant="outline"
         onClick={() => !disabled && setIsOpen(!isOpen)}
         disabled={disabled}
@@ -89,7 +89,7 @@ export function Dropdown({
 
   return (
     <div className="relative inline-block" ref={dropdownRef}>
-      <div ref={triggerRef}>
+      <div ref={triggerRef as Ref<HTMLDivElement>}>
         {triggerElement}
       </div>
 
@@ -137,6 +137,8 @@ export interface SelectProps {
   error?: string;
   disabled?: boolean;
   className?: string;
+  name?: string;
+  required?: boolean;
 }
 
 export function Select({
@@ -148,6 +150,7 @@ export function Select({
   error,
   disabled,
   className,
+  name,
 }: SelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const selectRef = useRef<HTMLDivElement>(null);
@@ -167,6 +170,7 @@ export function Select({
   return (
     <div className={cn('w-full', className)} ref={selectRef}>
       {label && <label className="block text-sm font-medium text-surface-700 mb-1.5">{label}</label>}
+      {name && <input type="hidden" name={name} value={value} />}
       <button
         type="button"
         onClick={() => !disabled && setIsOpen(!isOpen)}

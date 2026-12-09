@@ -1,18 +1,17 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api/client';
+import type { Appointment, AppointmentStatus } from '../../types';
+import { useNavigate } from 'react-router-dom';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
+import { Input, Textarea } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Dropdown';
 import { Badge } from '../../components/ui/Badge';
 import { Table, TableSkeleton } from '../../components/ui/Table';
 import { Modal } from '../../components/ui/Modal';
 import { format } from 'date-fns';
-import { Calendar, Plus, Search, Edit, Trash2, Clock } from 'lucide-react';
-import { cn } from '../../utils/cn';
+import { Calendar, Plus, Search, Edit, Trash2 } from 'lucide-react';
 
 const appointmentStatuses = ['booked', 'completed', 'cancelled', 'modified'] as const;
 
@@ -22,12 +21,13 @@ export function SecretaryAppointments() {
     queryFn: () => api.appointments.list(),
   });
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingAppointment, setEditingAppointment] = useState<typeof appointments?.data?.[0] | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
+  const [isSubmitting] = useState(false);
 
   const deleteMutation = useMutation({
     mutationFn: (id: number) => api.appointments.delete(id),
@@ -74,7 +74,7 @@ export function SecretaryAppointments() {
     }
   };
 
-  const handleStatusChange = (e: React.FormEvent) => {
+  const handleStatusChange = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!editingAppointment) return;
     
@@ -161,7 +161,7 @@ export function SecretaryAppointments() {
                 {
                   key: 'doctor',
                   header: 'Doctor',
-                  render: (apt) => (
+                  render: (_apt) => (
                     <p className="text-surface-700">Dr. Sarah Mitchell</p>
                   ),
                 },
@@ -223,16 +223,15 @@ export function SecretaryAppointments() {
             <Select
               name="status"
               value={editingAppointment?.status || ''}
-              onChange={(value) => {}}
+              onChange={(value) => setEditingAppointment(prev => prev ? { ...prev, status: value as AppointmentStatus } : prev)}
               options={appointmentStatuses.map(s => ({ label: s.charAt(0).toUpperCase() + s.slice(1), value: s }))}
               required
             />
           </div>
-          <Input
+          <Textarea
             name="notes"
             label="Notes"
-            type="textarea"
-            value={editingAppointment?.notes || ''}
+            defaultValue={editingAppointment?.notes || ''}
             placeholder="Add notes..."
             rows={3}
           />

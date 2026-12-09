@@ -4,7 +4,6 @@ import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api/client';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
 import { Table, TableSkeleton } from '../../components/ui/Table';
 import { Alert } from '../../components/ui/Alert';
@@ -108,7 +107,7 @@ export function PatientDocuments() {
           </div>
         ) : (
           <Table
-            data={documents.data}
+            data={documents?.data ?? []}
             keyExtractor={(doc) => doc.documentID}
             columns={[
               {

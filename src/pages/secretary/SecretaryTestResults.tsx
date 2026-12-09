@@ -1,17 +1,16 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api/client';
+import type { MedicalTest } from '../../types';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Dropdown';
 import { Badge } from '../../components/ui/Badge';
 import { Table, TableSkeleton } from '../../components/ui/Table';
 import { Modal } from '../../components/ui/Modal';
 import { Alert } from '../../components/ui/Alert';
 import { format } from 'date-fns';
-import { FileText, Upload, Search, Eye, Download, Plus, AlertTriangle } from 'lucide-react';
+import { FileText, Upload, Search, Eye, Plus, AlertTriangle } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
 export function SecretaryTestResults() {
@@ -19,7 +18,7 @@ export function SecretaryTestResults() {
     queryKey: ['secretary-tests'],
     queryFn: () => api.tests.listByPatient(1), // This would need a proper endpoint
   });
-  const { data: results, isLoading: resultsLoading } = useQuery({
+  useQuery({
     queryKey: ['secretary-test-results'],
     queryFn: () => Promise.resolve({ data: [], error: null, success: true } as any),
   });
@@ -29,7 +28,7 @@ export function SecretaryTestResults() {
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
-  const [selectedTest, setSelectedTest] = useState<typeof tests?.data?.[0] | null>(null);
+  const [selectedTest, setSelectedTest] = useState<MedicalTest | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   const allTests = tests?.data || [];
@@ -66,7 +65,6 @@ export function SecretaryTestResults() {
         uploadedBy: 1,
         filePath: `/results/${selectedFile.name}`,
         uploadedAt: new Date().toISOString(),
-        testID: selectedTest.testID,
       });
       setIsUploadOpen(false);
       setSelectedFile(null);

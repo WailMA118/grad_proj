@@ -6,16 +6,15 @@ import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Alert } from '../../components/ui/Alert';
-import { Table, CardSkeleton } from '../../components/ui/Table';
-import { Avatar } from '../../components/ui/Avatar';
+import { CardSkeleton } from '../../components/ui/Table';
 import { format } from 'date-fns';
+import { cn } from '../../utils/cn';
 import {
   Calendar,
   Bell,
   Brain,
   FolderOpen,
   ArrowRight,
-  CheckCircle,
   Clock,
   AlertTriangle,
 } from 'lucide-react';
@@ -43,7 +42,7 @@ export function PatientDashboard() {
   });
 
   const upcomingAppointments = appointments?.data
-    ?.filter(a => a.status === 'booked' || a.status === 'confirmed')
+    ?.filter(a => a.status === 'booked' || a.status === 'modified')
     .sort((a, b) => new Date(a.appointmentDate).getTime() - new Date(b.appointmentDate).getTime())
     .slice(0, 3) || [];
 

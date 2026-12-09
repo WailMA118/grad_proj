@@ -7,7 +7,7 @@ import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Table, TableSkeleton } from '../../components/ui/Table';
 import { format } from 'date-fns';
-import { Calendar, Plus, ArrowRight } from 'lucide-react';
+import { Calendar, Plus } from 'lucide-react';
 
 export function PatientAppointments() {
   const { user } = useAuth();
@@ -85,7 +85,7 @@ export function PatientAppointments() {
                 {
                   key: 'doctor',
                   header: 'Doctor',
-                  render: (apt) => (
+                  render: (_apt) => (
                     <p className="text-surface-900">Dr. Sarah Mitchell</p>
                   ),
                 },

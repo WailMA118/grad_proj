@@ -11,7 +11,6 @@ import { Select } from '../../components/ui/Dropdown';
 import { Card } from '../../components/ui/Card';
 import { Alert } from '../../components/ui/Alert';
 import { Calendar, ArrowLeft, Clock } from 'lucide-react';
-import { cn } from '../../utils/cn';
 
 const bookingSchema = z.object({
   preferredDate: z.string().min(1, 'Please select a preferred date'),

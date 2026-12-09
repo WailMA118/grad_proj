@@ -113,7 +113,7 @@ export function Brain3D({
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const brainRef = useRef<THREE.Group | null>(null);
-  const animationRef = useRef<number>();
+  const animationRef = useRef<number | undefined>(undefined);
 
   const initScene = useMemo(() => {
     if (!containerRef.current) return;

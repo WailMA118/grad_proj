@@ -1,13 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api/client';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Table, TableSkeleton } from '../../components/ui/Table';
 import { format } from 'date-fns';
-import { Users, Calendar, FileText, Plus, Clock, Brain, AlertTriangle } from 'lucide-react';
+import { Users, Calendar, FileText, Plus } from 'lucide-react';
 
 export function SecretaryDashboard() {
   const { data: patients, isLoading: patientsLoading } = useQuery({
