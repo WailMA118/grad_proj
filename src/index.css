@@ -450,16 +450,6 @@
   transition: transform 0.4s ease-out;
 }
 
-/* Uses the independent `translate` property so it combines with the tilt transform */
-.hero-float {
-  animation: heroFloat 7s ease-in-out infinite;
-}
-
-@keyframes heroFloat {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 -10px; }
-}
-
 /* Feather the artwork's edges so it melts into the hero background */
 .hero-art {
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%),

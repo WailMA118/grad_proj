@@ -57,7 +57,8 @@ export function HeroVisual({ className }: { className?: string }) {
     rootRef.current?.style.setProperty('--hv-ry', '0deg');
     rootRef.current?.style.setProperty('--hv-rx', '0deg');
   };
-  const layer = cn('hero-tilt', !reduced && 'hero-float');
+  // The picture stays still; it only tilts while the pointer is over it
+  const layer = 'hero-tilt';
 
   // The crop is done with a real <img> (not a CSS background) so that
   // "Save page as… / Webpage, Complete" in the browser also saves the picture.
