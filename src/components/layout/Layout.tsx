@@ -60,11 +60,11 @@ export function Layout() {
   };
 
   return (
-    <div className="min-h-screen bg-surface-50">
+    <div className="min-h-screen bg-surface-50 lg:flex">
       <aside
         className={cn(
           'fixed inset-y-0 left-0 z-50 bg-white border-r border-surface-200 transition-all duration-300 ease-in-out',
-          'lg:relative lg:translate-x-0',
+          'lg:sticky lg:top-0 lg:h-screen lg:flex-shrink-0 lg:translate-x-0',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full',
           collapsed ? 'w-20' : 'w-64'
         )}
@@ -107,6 +107,7 @@ export function Layout() {
                 )}
                 aria-current={location.pathname === item.href || location.pathname.startsWith(item.href + '/') ? 'page' : undefined}
                 title={collapsed ? item.name : undefined}
+                onClick={() => setSidebarOpen(false)}
               >
                 <item.icon className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
                 {!collapsed && <span>{item.name}</span>}
@@ -141,7 +142,7 @@ export function Layout() {
         </div>
       </aside>
 
-      <div className={cn('lg:ml-0 transition-all duration-300', collapsed && 'lg:ml-20')}>
+      <div className="flex-1 min-w-0">
         <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-surface-200">
           <div className="flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
             <button
