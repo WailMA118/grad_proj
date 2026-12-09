@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useMemo } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -11,7 +11,10 @@ interface Brain3DProps {
   onLoad?: () => void;
 }
 
-const BRAIN_MODEL_URL = 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r158/examples/models/gltf/Brain.glb';
+// The previous CDN URL (three.js examples/models/gltf/Brain.glb) does not exist (404).
+// Put a .glb file in public/models/ and set its path here (e.g. '/models/brain.glb')
+// to use a real model; with null the procedural brain below is rendered.
+const BRAIN_MODEL_URL: string | null = null;
 
 const fallbackBrainGeometry = () => {
   const group = new THREE.Group();
@@ -115,7 +118,9 @@ export function Brain3D({
   const brainRef = useRef<THREE.Group | null>(null);
   const animationRef = useRef<number | undefined>(undefined);
 
-  const initScene = useMemo(() => {
+  // Must run after mount (useEffect), not during render (useMemo): the container ref is
+  // only attached after the first render, so a useMemo here never initialised the scene.
+  useEffect(() => {
     if (!containerRef.current) return;
 
     const container = containerRef.current;
@@ -193,7 +198,19 @@ export function Brain3D({
     }
     controlsRef.current = controls;
 
+    const showProceduralBrain = () => {
+      const brain = fallbackBrainGeometry();
+      brainRef.current = brain;
+      scene.add(brain);
+      setLoading(false);
+      onLoad?.();
+    };
+
     const loadModel = async () => {
+      if (!BRAIN_MODEL_URL) {
+        showProceduralBrain();
+        return;
+      }
       try {
         const loader = new GLTFLoader();
         const gltf = await loader.loadAsync(BRAIN_MODEL_URL);
@@ -232,11 +249,7 @@ export function Brain3D({
         onLoad?.();
       } catch (err) {
         console.warn('Failed to load GLTF model, using procedural brain', err);
-        const brain = fallbackBrainGeometry();
-        brainRef.current = brain;
-        scene.add(brain);
-        setLoading(false);
-        onLoad?.();
+        showProceduralBrain();
       }
     };
 
@@ -284,15 +297,6 @@ export function Brain3D({
       container.removeChild(renderer.domElement);
     };
   }, [autoRotate, showControls, onLoad]);
-
-  useEffect(() => {
-    if (initScene) {
-      const cleanup = initScene;
-      return () => {
-        if (cleanup) cleanup();
-      };
-    }
-  }, [initScene]);
 
   return (
     <div
