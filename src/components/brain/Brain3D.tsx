@@ -285,7 +285,7 @@ export function Brain3D({
     controls.minPolarAngle = 0.1;
     controls.maxPolarAngle = Math.PI - 0.1;
     controls.autoRotate = autoRotate;
-    controls.autoRotateSpeed = 0.3;
+    controls.autoRotateSpeed = 0.8;
     controls.enableZoom = true;
     controls.zoomSpeed = 0.8;
     controls.enableRotate = true;
@@ -358,7 +358,7 @@ export function Brain3D({
       HOLO_UNIFORMS.uScanY.value = Math.sin(t * 0.6) * 1.3;
       
       if (brainRef.current && autoRotate && !showControls) {
-        brainRef.current.rotation.y += 0.0015;
+        brainRef.current.rotation.y += 0.004;
       }
       
       controlsRef.current?.update();
