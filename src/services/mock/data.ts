@@ -24,6 +24,10 @@ import type {
   LabMeasurement,
   UploadedRecord,
   RiskLevel,
+  MRILesionFinding,
+  MRIAIAnalysis,
+  MRIAIPrediction,
+  MRISequence,
 } from '../../types';
 
 const now = new Date();
@@ -1033,5 +1037,70 @@ export function generateMockPrediction(recordID: number, visitID: number): Predi
     recordID,
     visitID,
     modelVersion: 'MOG-RiskNet v2.1',
+  };
+}
+// ---------------------------------------------------------------------------
+// MRI lesion findings and AI analysis (MRI_LESION_FINDING, MRI_AI_ANALYSIS,
+// MRI_AI_PREDICTION). Generated deterministically from the study id so the
+// same study always shows the same numbers.
+// ---------------------------------------------------------------------------
+
+function seeded(n: number) {
+  const x = Math.sin(n * 9301 + 49297) * 233280;
+  return x - Math.floor(x);
+}
+
+export const MRI_SEQUENCES_BY_REGION: Record<string, MRISequence[]> = {
+  brain: ['t2', 'flair', 'gd_t1'],
+  spine: ['t2', 'gd_t1'],
+  orbits: ['t2', 'gd_t1'],
+  whole_body: ['t2', 'flair', 'gd_t1'],
+};
+
+export function mockLesionFindingsFor(study: MRIStudy, readBy = 1): MRILesionFinding[] {
+  const sequences = MRI_SEQUENCES_BY_REGION[study.region] ?? ['t2'];
+  return sequences.map((sequence, i) => {
+    const r = seeded(study.id * 10 + i);
+    const lesionCount = sequence === 'gd_t1' ? Math.floor(r * 2) : 1 + Math.floor(r * 6);
+    return {
+      id: study.id * 100 + i,
+      studyID: study.id,
+      sequence,
+      lesionCount,
+      lesionVolume: Math.round((lesionCount * (0.3 + r * 1.4)) * 100) / 100,
+      readBy,
+    };
+  });
+}
+
+/** Targets the imaging model scores (MRI_AI_PREDICTION.target). */
+export const MRI_AI_TARGETS = [
+  'MOGAD-like lesion pattern',
+  'New T2 lesion activity',
+  'Optic nerve involvement',
+  'Longitudinally extensive cord lesion',
+  'Active (enhancing) inflammation',
+];
+
+export function mockMRIAnalysis(studyID: number, sequence: MRISequence): { analysis: MRIAIAnalysis; predictions: MRIAIPrediction[] } {
+  // Keep ids well inside Number.MAX_SAFE_INTEGER (uploaded studies use Date.now() ids)
+  const seqIndex = ['t1', 't2', 'flair', 'dwi', 'gd_t1', 'other'].indexOf(sequence);
+  const analysisID = (studyID % 1_000_000) * 10 + seqIndex + 1;
+  return {
+    analysis: {
+      id: analysisID,
+      studyID,
+      sequence,
+      modelVersion: 'MOG-MRINet v1.3',
+      embeddingVector: new ArrayBuffer(0),
+      createdAt: new Date().toISOString(),
+    },
+    predictions: MRI_AI_TARGETS.map((target, i) => ({
+      id: analysisID * 10 + i,
+      analysisID,
+      target,
+      score: Math.round(seeded(analysisID + i * 31) * 100) / 100,
+      confidence: Math.round((0.6 + seeded(analysisID * 3 + i) * 0.35) * 100) / 100,
+    })),
   };
 }

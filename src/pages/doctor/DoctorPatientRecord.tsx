@@ -10,7 +10,7 @@ import { Alert } from '../../components/ui/Alert';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../components/ui/Tabs';
 import { Modal } from '../../components/ui/Modal';
 import { format } from 'date-fns';
-import { ArrowLeft, Brain, FileText, Calendar, FlaskConical, Upload, AlertTriangle, CheckCircle, Save, Eye, Plus, Edit } from 'lucide-react';
+import { ArrowLeft, Brain, FileText, Calendar, FlaskConical, Upload, AlertTriangle, CheckCircle, Save, Eye, Plus, Edit, Stethoscope } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
 const tabs = [
@@ -145,6 +145,12 @@ export function DoctorPatientRecord() {
             DOB: {patientData.dateOfBirth} • {patientData.gender} • {patientData.ethnicity}
           </p>
         </div>
+        <Link to="/doctor/visits/new" state={{ patientID: patientData.userID }}>
+          <Button size="sm">
+            <Stethoscope className="w-4 h-4" />
+            Record visit
+          </Button>
+        </Link>
         {!isRecordValidated && recordData && (
           <Button variant="outline" onClick={() => setIsValidateOpen(true)} size="sm">
             <CheckCircle className="w-4 h-4 mr-2" />

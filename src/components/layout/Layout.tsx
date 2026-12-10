@@ -1,5 +1,5 @@
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Logo } from '../brand/Logo';
 import { cn } from '../../utils/cn';
@@ -16,6 +16,7 @@ import {
   ChevronDown,
   User,
   Shield,
+  Stethoscope,
 } from 'lucide-react';
 
 const navigation = {
@@ -39,6 +40,7 @@ const navigation = {
     { name: 'Dashboard', href: '/doctor/dashboard', icon: LayoutDashboard },
     { name: 'Patients', href: '/doctor/patients', icon: Users },
     { name: 'Appointments', href: '/doctor/appointments', icon: Calendar },
+    { name: 'Record Visit', href: '/doctor/visits/new', icon: Stethoscope },
     { name: 'Tests', href: '/doctor/tests', icon: FlaskConical },
     { name: 'Predictions', href: '/doctor/predictions', icon: Brain },
     { name: 'Profile', href: '/doctor/profile', icon: User },
@@ -49,6 +51,11 @@ export function Layout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+
+  // Start each page at the top (the router keeps the previous page's scroll otherwise)
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   

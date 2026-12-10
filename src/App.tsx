@@ -23,6 +23,7 @@ import { DoctorDashboard } from './pages/doctor/DoctorDashboard';
 import { DoctorPatients } from './pages/doctor/DoctorPatients';
 import { DoctorPatientRecord } from './pages/doctor/DoctorPatientRecord';
 import { DoctorAppointments } from './pages/doctor/DoctorAppointments';
+import { DoctorRecordVisit } from './pages/doctor/DoctorRecordVisit';
 import { DoctorTests } from './pages/doctor/DoctorTests';
 import { DoctorPredictions } from './pages/doctor/DoctorPredictions';
 import { DoctorProfile } from './pages/doctor/DoctorProfile';
@@ -116,8 +117,9 @@ function AppRoutes() {
         <Route element={<Layout />}>
           <Route path="doctor/dashboard" element={<DoctorDashboard />} />
           <Route path="doctor/patients" element={<DoctorPatients patients={patientList} />} />
-          <Route path="doctor/patients/:id" element={<DoctorPatientRecord />} />
+          <Route path="doctor/patients/:patientId" element={<DoctorPatientRecord />} />
           <Route path="doctor/appointments" element={<DoctorAppointments />} />
+          <Route path="doctor/visits/new" element={<DoctorRecordVisit />} />
           <Route path="doctor/tests" element={<DoctorTests />} />
           <Route path="doctor/predictions" element={<DoctorPredictions />} />
           <Route path="doctor/profile" element={<DoctorProfile />} />

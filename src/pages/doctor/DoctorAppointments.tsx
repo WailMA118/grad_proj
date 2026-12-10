@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api/client';
@@ -7,7 +8,7 @@ import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Table, TableSkeleton } from '../../components/ui/Table';
 import { format } from 'date-fns';
-import { Calendar, Search } from 'lucide-react';
+import { Calendar, Search, Stethoscope } from 'lucide-react';
 
 export function DoctorAppointments() {
   const { user } = useAuth();
@@ -19,6 +20,12 @@ export function DoctorAppointments() {
     enabled: !!doctorId,
   });
 
+  const { data: patientsRes } = useQuery({
+    queryKey: ['patients', 'all'],
+    queryFn: () => api.patients.list(1, 200),
+  });
+  const patientName = (id: number) => patientsRes?.data?.data.find(p => p.userID === id)?.fullName ?? `Patient #${id}`;
+
   const [search, setSearch] = useState('');
   const [dateFilter, setDateFilter] = useState<'all' | 'today' | 'upcoming' | 'past'>('upcoming');
 
@@ -28,7 +35,7 @@ export function DoctorAppointments() {
   const allAppointments = appointments?.data || [];
   const filteredAppointments = allAppointments.filter(apt => {
     const aptDate = format(new Date(apt.appointmentDate), 'yyyy-MM-dd');
-    const matchesSearch = !search || `Patient #${apt.patientID}`.includes(search);
+    const matchesSearch = !search || `${patientName(apt.patientID)} #${apt.patientID}`.toLowerCase().includes(search.toLowerCase());
     
     let matchesDate = true;
     if (dateFilter === 'today') matchesDate = aptDate === todayStr;
@@ -108,7 +115,12 @@ export function DoctorAppointments() {
               {
                 key: 'patient',
                 header: 'Patient',
-                render: (apt) => <p className="text-surface-900">Patient #{apt.patientID}</p>,
+                render: (apt) => (
+                  <div>
+                    <p className="font-medium text-surface-900">{patientName(apt.patientID)}</p>
+                    <p className="text-sm text-surface-500">ID #{apt.patientID}</p>
+                  </div>
+                ),
               },
               {
                 key: 'type',
@@ -127,10 +139,20 @@ export function DoctorAppointments() {
               {
                 key: 'actions',
                 header: 'Actions',
-                render: (_apt) => (
-                  <Button variant="ghost" size="sm" onClick={() => {}}>
-                    View Record
-                  </Button>
+                render: (apt) => (
+                  <div className="flex flex-wrap gap-2">
+                    {apt.status !== 'cancelled' && (
+                      <Link to={`/doctor/visits/new?appointment=${apt.appointmentID}`}>
+                        <Button size="sm">
+                          <Stethoscope className="w-4 h-4" />
+                          {apt.status === 'completed' ? 'Add visit' : 'Record visit'}
+                        </Button>
+                      </Link>
+                    )}
+                    <Link to={`/doctor/patients/${apt.patientID}`}>
+                      <Button variant="ghost" size="sm">View Record</Button>
+                    </Link>
+                  </div>
                 ),
               },
             ]}

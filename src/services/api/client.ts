@@ -25,6 +25,12 @@ import type {
   LoginCredentials,
   ApiResponse,
   PaginatedResponse,
+  MRILesionFinding,
+  MRIAIAnalysis,
+  MRIAIPrediction,
+  MRISequence,
+  MRIRegion,
+  TestRequest,
 } from '../../types';
 
 
@@ -196,6 +202,10 @@ export const api = {
   },
 
   attackSymptoms: {
+    create: async (symptom: Omit<AttackSymptom, 'id'>): Promise<ApiResponse<AttackSymptom>> => {
+      return mockFetch({ data: { ...symptom, id: Date.now() + Math.random() } as AttackSymptom, error: null, success: true }, 100);
+    },
+
     listByAttack: async (attackID: number): Promise<ApiResponse<AttackSymptom[]>> => {
       const { mockAttackSymptoms } = await import('../mock/data');
       const symptoms = mockAttackSymptoms.filter(s => s.attackID === attackID);
@@ -219,6 +229,10 @@ export const api = {
   },
 
   labMeasurements: {
+    create: async (m: Omit<LabMeasurement, 'id'>): Promise<ApiResponse<LabMeasurement>> => {
+      return mockFetch({ data: { ...m, id: Date.now() + Math.random() } as LabMeasurement, error: null, success: true }, 100);
+    },
+
     listByVisit: async (visitID: number): Promise<ApiResponse<LabMeasurement[]>> => {
       const { mockLabMeasurements } = await import('../mock/data');
       const measurements = mockLabMeasurements.filter(m => m.visitID === visitID);
@@ -250,10 +264,20 @@ export const api = {
   },
 
   treatmentEpisodes: {
+    create: async (t: Omit<TreatmentEpisode, 'id'>): Promise<ApiResponse<TreatmentEpisode>> => {
+      return mockFetch({ data: { ...t, id: Date.now() + Math.random() } as TreatmentEpisode, error: null, success: true }, 100);
+    },
+
     listByVisit: async (visitID: number): Promise<ApiResponse<TreatmentEpisode[]>> => {
       const { mockTreatmentEpisodes } = await import('../mock/data');
       const episodes = mockTreatmentEpisodes.filter(t => t.visitID === visitID);
       return mockFetch({ data: episodes, error: null, success: true });
+    },
+  },
+
+  testRequests: {
+    create: async (t: Omit<TestRequest, 'id'>): Promise<ApiResponse<TestRequest>> => {
+      return mockFetch({ data: { ...t, id: Date.now() + Math.random() } as TestRequest, error: null, success: true }, 100);
     },
   },
 
@@ -300,24 +324,50 @@ export const api = {
       return mockFetch({ data: studies, error: null, success: true });
     },
     
-    upload: async (visitID: number, file: File): Promise<ApiResponse<MRIStudy>> => {
+    upload: async (
+      visitID: number,
+      file: File,
+      meta?: { studyDate?: string; region?: MRIRegion; scannerType?: string; fieldStrength?: string },
+    ): Promise<ApiResponse<MRIStudy>> => {
       return mockFetch({ 
         data: { 
           id: Date.now(), 
           visitID, 
-          studyDate: new Date().toISOString().split('T')[0], 
-          region: 'brain', 
-          scannerType: 'Unknown', 
-          fieldStrength: '3T', 
+          studyDate: meta?.studyDate || new Date().toISOString().split('T')[0], 
+          region: meta?.region || 'brain', 
+          scannerType: meta?.scannerType || 'Unknown', 
+          fieldStrength: meta?.fieldStrength || '3T', 
           dicPath: `/dicom/${file.name}` 
         } as MRIStudy, 
         error: null, 
         success: true 
       }, 2000);
     },
+
+    /** MRI_LESION_FINDING rows of a study (the doctor's read). */
+    lesionFindings: async (study: MRIStudy): Promise<ApiResponse<MRILesionFinding[]>> => {
+      const { mockLesionFindingsFor } = await import('../mock/data');
+      return mockFetch({ data: mockLesionFindingsFor(study), error: null, success: true });
+    },
+
+    saveLesionFindings: async (findings: MRILesionFinding[]): Promise<ApiResponse<MRILesionFinding[]>> => {
+      return mockFetch({ data: findings, error: null, success: true });
+    },
+
+    /** Runs the imaging model on one sequence: MRI_AI_ANALYSIS + its MRI_AI_PREDICTION rows. */
+    analyze: async (studyID: number, sequence: MRISequence): Promise<ApiResponse<{ analysis: MRIAIAnalysis; predictions: MRIAIPrediction[] }>> => {
+      const { mockMRIAnalysis } = await import('../mock/data');
+      return mockFetch({ data: mockMRIAnalysis(studyID, sequence), error: null, success: true }, 2500);
+    },
   },
 
   appointments: {
+    get: async (id: number): Promise<ApiResponse<Appointment | null>> => {
+      const { mockAppointments } = await import('../mock/data');
+      const apt = mockAppointments.find(a => a.appointmentID === id);
+      return mockFetch({ data: apt || null, error: apt ? null : 'Not found', success: !!apt });
+    },
+
     list: async (patientID?: number, doctorID?: number): Promise<ApiResponse<Appointment[]>> => {
       const { mockAppointments } = await import('../mock/data');
       let appointments = mockAppointments;
