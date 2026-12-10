@@ -90,10 +90,11 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen grid place-items-center p-3 sm:p-5 bg-[radial-gradient(ellipse_at_10%_15%,#c5dfff,transparent_65%),linear-gradient(135deg,#f2f7ff,#dbeafe)]">
-      <main className="w-full max-w-[1800px] grid md:grid-cols-[1.12fr_1fr] md:min-h-[calc(100vh-2.5rem)] bg-white border border-white rounded-[32px] p-3 shadow-elevated">
+    <div className="min-h-screen flex items-center py-6 sm:py-8 bg-[radial-gradient(ellipse_at_10%_15%,#c5dfff,transparent_65%),linear-gradient(135deg,#f2f7ff,#dbeafe)]">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <main className="w-full grid md:grid-cols-[1.12fr_1fr] md:min-h-[640px] bg-white border border-white rounded-[32px] p-3 shadow-elevated">
         {/* Left: brand panel */}
-        <section className="brand-waves rounded-[23px] bg-[radial-gradient(ellipse_at_70%_60%,#c5dfff,transparent_75%),linear-gradient(135deg,#eaf2ff,#dbeafe)] p-7 sm:p-10 lg:p-16 flex flex-col justify-center">
+        <section className="brand-waves rounded-[23px] bg-[radial-gradient(ellipse_at_70%_60%,#c5dfff,transparent_75%),linear-gradient(135deg,#eaf2ff,#dbeafe)] p-7 sm:p-10 xl:p-16 flex flex-col justify-center">
           <div className="relative z-[1]">
             <Link to="/" aria-label="MOGvisitAI Home">
               <Logo className="text-[27px]" />
@@ -101,10 +102,11 @@ export function LoginPage() {
             <p className="mt-6 md:mt-16 text-[11px] font-bold tracking-[1.7px] text-brand-blue">
               INTELLIGENT NEUROLOGICAL CARE
             </p>
-            <h1 className="font-display text-[30px] lg:text-[47px] xl:text-[56px] leading-[1.12] tracking-[-1.6px] text-brand-navy font-bold max-w-[560px] my-[18px]">
-              Personalized care. <span className="text-brand-gradient">Every step of the way.</span>
+            <h1 className="font-display text-[28px] sm:text-[34px] md:text-[30px] lg:text-[38px] xl:text-[46px] leading-[1.12] tracking-[-1.4px] text-brand-navy font-bold my-[18px]">
+              Personalized care.{' '}
+              <span className="text-brand-gradient lg:whitespace-nowrap">Every step <span className="whitespace-nowrap">of the way.</span></span>
             </h1>
-            <p className="text-sm md:text-base xl:text-lg leading-relaxed text-brand-muted max-w-[480px]">
+            <p className="text-sm md:text-base leading-relaxed text-brand-muted max-w-[440px]">
               Sign in to your MOGvisitAI account to access your personalized MOGAD care portal and stay connected with your clinical team.
             </p>
           </div>
@@ -116,9 +118,9 @@ export function LoginPage() {
             ← Back to Home
           </Link>
 
-          <div className="w-full max-w-[420px] mx-auto my-7 md:my-9">
-            <h2 className="font-display text-[34px] font-bold tracking-[-1px] text-brand-navy mb-2">Welcome back.</h2>
-            <p className="text-sm text-surface-500 mb-8">Sign in to your MOGvisitAI account.</p>
+          <div className="w-full max-w-[380px] mx-auto my-6">
+            <h2 className="font-display text-[32px] font-bold tracking-[-1px] text-brand-navy mb-1.5">Welcome back.</h2>
+            <p className="text-sm text-surface-500 mb-6">Sign in to your MOGvisitAI account.</p>
 
             <form onSubmit={handleSubmit(onSubmit)} noValidate>
               <label htmlFor="email" className="block text-sm font-semibold text-surface-900 mb-2">
@@ -171,7 +173,7 @@ export function LoginPage() {
                 <p id="password-error" className="mt-1.5 text-xs text-red-600" role="alert">{errors.password.message}</p>
               )}
 
-              <div className="flex items-center justify-between gap-2 mt-[18px] mb-7 text-xs">
+              <div className="flex items-center justify-between gap-2 mt-4 mb-6 text-xs">
                 <label className="flex items-center gap-[7px] text-surface-500 cursor-pointer">
                   <input type="checkbox" className="accent-primary-600" {...register('rememberMe')} />
                   Remember me
@@ -211,12 +213,12 @@ export function LoginPage() {
               )}
             </form>
 
-            <p className="text-center text-xs leading-relaxed text-surface-500 mt-[22px]">
+            <p className="text-center text-xs leading-relaxed text-surface-500 mt-4">
               Need an account? Please contact your clinic secretary.
             </p>
 
             {/* Demo accounts (prototype only) */}
-            <div className="mt-7">
+            <div className="mt-5">
               <div className="flex items-center gap-3 text-[11px] font-semibold tracking-[1.2px] text-surface-400">
                 <span className="h-px flex-1 bg-surface-200" />
                 OR TRY A DEMO ACCOUNT
@@ -267,6 +269,7 @@ export function LoginPage() {
           </p>
         </section>
       </main>
+      </div>
     </div>
   );
 }
