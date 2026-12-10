@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { HeroVisual } from '../../components/hero/HeroVisual';
+import { Logo } from '../../components/brand/Logo';
 import { ArrowRight, Shield, Brain, Users, Clock, CheckCircle } from 'lucide-react';
 
 const features = [
@@ -27,6 +28,9 @@ const features = [
   },
 ];
 
+// Number badge colours, as in the brand home page (blue, violet, blue, teal)
+const stepTone = ['bg-primary-100 text-primary-700', 'bg-accent-50 text-accent-800', 'bg-primary-100 text-primary-700', 'bg-secondary-50 text-secondary-700'];
+
 const steps = [
   { number: '01', title: 'Data Collection', description: 'Clinical history, MRI scans, lab results, and treatment records are securely gathered.' },
   { number: '02', title: 'Validation', description: 'Treating physician reviews and validates the complete medical record before prediction.' },
@@ -36,26 +40,21 @@ const steps = [
 
 export function HomePage() {
   return (
-    <div className="min-h-screen bg-surface-50">
-      <nav className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-surface-200">
+    <div className="min-h-screen bg-[#F8FBFF]">
+      <nav className="sticky top-0 z-40 bg-brand-nav/95 backdrop-blur-sm border-b border-brand-line">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between">
-            <Link to="/" className="flex items-center gap-2" aria-label="MOGvisitAI Home">
-              <div className="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center">
-                <Brain className="w-5 h-5 text-white" />
-              </div>
-              <span className="font-display font-bold text-xl text-surface-900">
-                MOGvisit<span className="text-primary-600">AI</span>
-              </span>
+            <Link to="/" aria-label="MOGvisitAI Home">
+              <Logo className="text-[25px]" />
             </Link>
             <div className="flex items-center gap-6">
               <nav className="hidden md:flex items-center gap-8" aria-label="Main navigation">
-                <Link to="#features" className="text-sm font-medium text-surface-600 hover:text-surface-900 transition-colors">Features</Link>
-                <Link to="#how-it-works" className="text-sm font-medium text-surface-600 hover:text-surface-900 transition-colors">How It Works</Link>
-                <Link to="#clinical" className="text-sm font-medium text-surface-600 hover:text-surface-900 transition-colors">Clinical Value</Link>
+                <Link to="#features" className="text-sm font-semibold text-brand-blue hover:text-brand-navy transition-colors">Features</Link>
+                <Link to="#how-it-works" className="text-sm font-semibold text-brand-blue hover:text-brand-navy transition-colors">How It Works</Link>
+                <Link to="#clinical" className="text-sm font-semibold text-brand-blue hover:text-brand-navy transition-colors">Clinical Value</Link>
               </nav>
               <div className="flex items-center gap-3">
-                <Link to="/login" className="hidden sm:block text-sm font-medium text-primary-600 hover:text-primary-700 transition-colors">
+                <Link to="/login" className="hidden sm:block text-sm font-semibold text-brand-blue hover:text-brand-navy transition-colors">
                   Sign In
                 </Link>
                 <Link to="/login">
@@ -72,44 +71,20 @@ export function HomePage() {
 
       <main>
         <section
-          className="relative pt-20 pb-32 lg:pt-32 lg:pb-40 overflow-hidden bg-[linear-gradient(120deg,#dbe6fa_0%,#e8effc_40%,#dde8fb_70%,#eef3fd_100%)]"
+          className="brand-waves pt-20 pb-32 lg:pt-32 lg:pb-40 bg-brand-sky"
           aria-labelledby="hero-title"
         >
-          {/* Soft white light waves behind the hero */}
-          <svg
-            className="absolute inset-0 w-full h-full pointer-events-none"
-            viewBox="0 0 1440 800"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <defs>
-              <filter id="hero-wave-blur" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="22" />
-              </filter>
-              <linearGradient id="hero-wave-fade" x1="0" y1="1" x2="1" y2="0">
-                <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
-                <stop offset="45%" stopColor="#ffffff" stopOpacity="0.9" />
-                <stop offset="100%" stopColor="#ffffff" stopOpacity="0.2" />
-              </linearGradient>
-            </defs>
-            <g filter="url(#hero-wave-blur)">
-              <path d="M-200 820 C 250 600, 520 700, 860 420 S 1350 60, 1700 -40 L 1700 60 C 1350 160, 1150 420, 880 560 S 300 760, -200 900 Z" fill="url(#hero-wave-fade)" opacity="1" />
-              <path d="M-200 520 C 200 420, 480 470, 760 300 S 1200 0, 1600 -120 L 1640 -40 C 1250 80, 1020 300, 780 400 S 250 560, -200 620 Z" fill="#ffffff" opacity="0.75" />
-              <path d="M300 900 C 640 760, 900 760, 1160 560 S 1500 300, 1700 240 L 1700 330 C 1480 380, 1300 600, 1120 700 S 700 880, 420 960 Z" fill="#ffffff" opacity="0.85" />
-            </g>
-          </svg>
-
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="relative z-[1] max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="lg:grid lg:grid-cols-2 lg:gap-16 lg:items-center">
               <div className="text-center lg:text-left">
-                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-sm font-medium mb-6">
-                  <span className="w-2 h-2 rounded-full bg-primary-500 animate-pulse" />
+                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-100 border border-brand-line text-brand-blue text-sm font-semibold mb-6">
+                  <span className="w-2 h-2 rounded-full bg-brand-violet animate-pulse" />
                   Research Prototype — Not for Clinical Use
                 </span>
-                <h1 id="hero-title" className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-surface-900 leading-tight mb-6">
-                  AI-powered <span className="text-primary-600">MOGAD care.</span>
+                <h1 id="hero-title" className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-brand-navy leading-tight tracking-tight mb-6">
+                  AI-powered <span className="text-brand-gradient">MOGAD care.</span>
                 </h1>
-                <p className="text-lg sm:text-xl text-surface-600 mb-8 max-w-2xl mx-auto lg:mx-0">
+                <p className="text-lg sm:text-xl text-brand-muted mb-8 max-w-2xl mx-auto lg:mx-0">
                   MOGvisitAI supports patients with MOG antibody-associated disease through personalized relapse risk prediction within 12 and 24 months and doctor-approved follow-up recommendations.
                 </p>
                 <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
@@ -125,19 +100,19 @@ export function HomePage() {
                     </Button>
                   </Link>
                 </div>
-                <div className="mt-10 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-sm text-surface-500">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-5 h-5 text-primary-600 flex-shrink-0" />
-                    <span>12 & 24-month risk prediction</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-5 h-5 text-primary-600 flex-shrink-0" />
-                    <span>Doctor-reviewed results</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-5 h-5 text-primary-600 flex-shrink-0" />
-                    <span>Longitudinal monitoring</span>
-                  </div>
+                <div className="mt-10 flex flex-wrap items-center justify-center lg:justify-start gap-3 text-xs font-semibold">
+                  <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 bg-accent-50 text-accent-800">
+                    <CheckCircle className="w-4 h-4 flex-shrink-0" />
+                    12 &amp; 24-month risk prediction
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 bg-secondary-50 text-secondary-700">
+                    <CheckCircle className="w-4 h-4 flex-shrink-0" />
+                    Doctor-reviewed results
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 bg-primary-100 text-primary-700">
+                    <CheckCircle className="w-4 h-4 flex-shrink-0" />
+                    Longitudinal monitoring
+                  </span>
                 </div>
               </div>
 
@@ -147,27 +122,26 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-surface-50 to-transparent pointer-events-none" />
-        </section>
+                  </section>
 
         <section id="features" className="py-20 lg:py-28 bg-white" aria-labelledby="features-title">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-16">
-              <h2 id="features-title" className="font-display text-3xl sm:text-4xl font-bold text-surface-900 mb-4">
-                Built for <span className="text-primary-600">clinical workflows</span>
+              <h2 id="features-title" className="font-display text-3xl sm:text-4xl font-bold text-brand-navy mb-4">
+                Built for <span className="text-brand-gradient">clinical workflows</span>
               </h2>
-              <p className="text-lg text-surface-600">
+              <p className="text-lg text-brand-muted">
                 Every feature is designed around the real needs of neurologists, clinic staff, and patients managing MOGAD.
               </p>
             </div>
 
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               {features.map((feature, index) => (
-                <Card key={index} className="h-full hover:shadow-soft transition-shadow duration-300">
+                <Card key={index} className="h-full bg-surface-50 border-brand-line hover:shadow-soft hover:-translate-y-1 transition-all duration-300">
                   <div className="w-12 h-12 rounded-xl bg-primary-100 flex items-center justify-center mb-4">
                     <feature.icon className="w-6 h-6 text-primary-600" />
                   </div>
-                  <h3 className="text-lg font-semibold text-surface-900 mb-2">{feature.title}</h3>
+                  <h3 className="text-lg font-semibold text-primary-800 mb-2">{feature.title}</h3>
                   <p className="text-surface-600">{feature.description}</p>
                 </Card>
               ))}
@@ -175,13 +149,13 @@ export function HomePage() {
           </div>
         </section>
 
-        <section id="how-it-works" className="py-20 lg:py-28 bg-surface-50" aria-labelledby="how-title">
+        <section id="how-it-works" className="py-20 lg:py-28 bg-brand-mist" aria-labelledby="how-title">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-16">
-              <h2 id="how-title" className="font-display text-3xl sm:text-4xl font-bold text-surface-900 mb-4">
-                How <span className="text-primary-600">it works</span>
+              <h2 id="how-title" className="font-display text-3xl sm:text-4xl font-bold text-brand-navy mb-4">
+                How <span className="text-brand-gradient">it works</span>
               </h2>
-              <p className="text-lg text-surface-600">
+              <p className="text-lg text-brand-muted">
                 A streamlined four-step process from data collection to actionable insights.
               </p>
             </div>
@@ -190,13 +164,13 @@ export function HomePage() {
               <div className="hidden lg:absolute left-1/2 top-0 bottom-0 w-0.5 bg-surface-200" />
               <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
                 {steps.map((step, index) => (
-                  <div key={index} className="relative lg:pl-12">
+                  <div key={index} className="relative rounded-2xl bg-surface-50 border border-brand-line border-t-[3px] border-t-primary-400 p-6 shadow-[0_8px_24px_rgba(37,99,235,0.04)] hover:-translate-y-1 transition-transform">
                     <div className="flex gap-4">
-                      <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-primary-100 flex items-center justify-center text-lg font-bold text-primary-600">
+                      <div className={`flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center text-lg font-extrabold ${stepTone[index % stepTone.length]}`}>
                         {step.number}
                       </div>
                       <div className="pt-1">
-                        <h3 className="text-lg font-semibold text-surface-900 mb-1">{step.title}</h3>
+                        <h3 className="text-lg font-semibold text-primary-800 mb-1">{step.title}</h3>
                         <p className="text-surface-600">{step.description}</p>
                       </div>
                     </div>
@@ -213,32 +187,32 @@ export function HomePage() {
         <section id="clinical" className="py-20 lg:py-28 bg-white" aria-labelledby="clinical-title">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-16">
-              <h2 id="clinical-title" className="font-display text-3xl sm:text-4xl font-bold text-surface-900 mb-4">
-                <span className="text-primary-600">Clinical</span> value
+              <h2 id="clinical-title" className="font-display text-3xl sm:text-4xl font-bold text-brand-navy mb-4">
+                <span className="text-brand-gradient">Clinical</span> value
               </h2>
-              <p className="text-lg text-surface-600">
+              <p className="text-lg text-brand-muted">
                 MOGvisitAI is designed to support — not replace — clinical decision making.
               </p>
             </div>
 
             <div className="grid md:grid-cols-3 gap-6">
               <Card className="p-6 border-l-4 border-primary-500">
-                <h3 className="text-lg font-semibold text-surface-900 mb-2">Decision Support</h3>
+                <h3 className="text-lg font-semibold text-primary-800 mb-2">Decision Support</h3>
                 <p className="text-surface-600">Risk probabilities and classifications aid clinical judgment without replacing it.</p>
               </Card>
               <Card className="p-6 border-l-4 border-secondary-500">
-                <h3 className="text-lg font-semibold text-surface-900 mb-2">Explainability</h3>
+                <h3 className="text-lg font-semibold text-primary-800 mb-2">Explainability</h3>
                 <p className="text-surface-600">Influential factors (clinical & imaging) shown when supported by the model.</p>
               </Card>
               <Card className="p-6 border-l-4 border-amber-500">
-                <h3 className="text-lg font-semibold text-surface-900 mb-2">Uncertainty Aware</h3>
+                <h3 className="text-lg font-semibold text-primary-800 mb-2">Uncertainty Aware</h3>
                 <p className="text-surface-600">Clear disclaimers: low risk ≠ no relapse; high risk ≠ relapse will occur.</p>
               </Card>
             </div>
           </div>
         </section>
 
-        <section className="py-20 lg:py-28 bg-primary-600" aria-labelledby="cta-title">
+        <section className="py-20 lg:py-28 bg-[linear-gradient(110deg,#1D4ED8,#7C3AED)]" aria-labelledby="cta-title">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <h2 id="cta-title" className="font-display text-3xl sm:text-4xl font-bold text-white mb-4">
               Ready to improve MOGAD care?
@@ -247,7 +221,7 @@ export function HomePage() {
               Join clinicians and researchers using AI to personalize relapse risk prediction and follow-up planning.
             </p>
             <Link to="/login">
-              <Button variant="secondary" size="lg" className="w-full sm:w-auto">
+              <Button size="lg" className="w-full sm:w-auto bg-white text-brand-blue hover:bg-primary-50 active:bg-primary-100">
                 Get Started
                 <ArrowRight className="w-5 h-5" />
               </Button>
@@ -256,23 +230,20 @@ export function HomePage() {
         </section>
       </main>
 
-      <footer className="bg-surface-900 text-white py-12">
+      <footer className="bg-brand-footer text-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-4 gap-8 mb-8">
             <div>
-              <Link to="/" className="flex items-center gap-2 mb-4">
-                <div className="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center">
-                  <Brain className="w-5 h-5 text-white" />
-                </div>
-                <span className="font-display font-bold text-xl">MOGvisit<span className="text-primary-400">AI</span></span>
+              <Link to="/" className="inline-block mb-4" aria-label="MOGvisitAI Home">
+                <Logo inverted className="text-[25px]" />
               </Link>
-              <p className="text-surface-400 text-sm">
+              <p className="text-primary-100 text-sm">
                 AI-powered MOGAD relapse risk prediction for personalized neurological care.
               </p>
             </div>
             <nav>
               <h4 className="font-semibold mb-4">Product</h4>
-              <ul className="space-y-2 text-sm text-surface-400">
+              <ul className="space-y-2 text-sm text-primary-100">
                 <li><Link to="#features" className="hover:text-white transition-colors">Features</Link></li>
                 <li><Link to="#how-it-works" className="hover:text-white transition-colors">How It Works</Link></li>
                 <li><Link to="#clinical" className="hover:text-white transition-colors">Clinical Value</Link></li>
@@ -280,7 +251,7 @@ export function HomePage() {
             </nav>
             <nav>
               <h4 className="font-semibold mb-4">Resources</h4>
-              <ul className="space-y-2 text-sm text-surface-400">
+              <ul className="space-y-2 text-sm text-primary-100">
                 <li><a href="#" className="hover:text-white transition-colors">Documentation</a></li>
                 <li><a href="#" className="hover:text-white transition-colors">API Reference</a></li>
                 <li><a href="#" className="hover:text-white transition-colors">Research Papers</a></li>
@@ -288,18 +259,18 @@ export function HomePage() {
             </nav>
             <nav>
               <h4 className="font-semibold mb-4">Legal</h4>
-              <ul className="space-y-2 text-sm text-surface-400">
+              <ul className="space-y-2 text-sm text-primary-100">
                 <li><a href="#" className="hover:text-white transition-colors">Privacy Policy</a></li>
                 <li><a href="#" className="hover:text-white transition-colors">Terms of Service</a></li>
                 <li><a href="#" className="hover:text-white transition-colors">Research Disclaimer</a></li>
               </ul>
             </nav>
           </div>
-          <div className="border-t border-surface-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="text-sm text-surface-500 space-y-1">
+          <div className="border-t border-primary-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="text-sm text-primary-200 space-y-1">
               <p>Research prototype — not for real clinical use without validation.</p>
             </div>
-            <p className="text-sm text-surface-500">
+            <p className="text-sm text-primary-200">
               © 2024 MOGvisitAI. Palestine Technical University – Kadoorie.
             </p>
           </div>

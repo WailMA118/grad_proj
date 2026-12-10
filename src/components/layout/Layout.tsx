@@ -1,6 +1,7 @@
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { Logo } from '../brand/Logo';
 import { cn } from '../../utils/cn';
 import {
   LayoutDashboard,
@@ -77,9 +78,7 @@ export function Layout() {
                 <Brain className="w-5 h-5 text-white" />
               </div>
               {!collapsed && (
-                <span className="font-display font-bold text-xl text-surface-900">
-                  MOGvisit<span className="text-primary-600">AI</span>
-                </span>
+                <Logo className="text-xl" />
               )}
             </NavLink>
             <button

@@ -7,6 +7,19 @@ export default {
   theme: {
     extend: {
       colors: {
+        // MOGvisitAI brand (see MOGvisitAI_Brand_Guide / home page "Clinical Synapse")
+        brand: {
+          navy: '#173C83',      // headings
+          ink: '#183B5A',       // section titles
+          blue: '#1D4ED8',      // logo, links, eyebrow
+          violet: '#7C3AED',    // "AI" in the logo, gradient end
+          sky: '#E5F0FF',       // hero background
+          mist: '#EAF2FF',      // alternate section background
+          nav: '#F4F8FF',       // navigation bar
+          line: '#C9DCF8',      // blue borders
+          muted: '#526B80',     // secondary text
+          footer: '#1E3A8A',    // footer
+        },
         primary: {
           50: '#EFF6FF',
           100: '#DBEAFE',
@@ -49,7 +62,7 @@ export default {
         surface: {
           50: '#F8FAFD',
           100: '#F1F5F9',
-          200: '#E2E8F0',
+          200: '#DDE5F0',
           300: '#CBD5E1',
           400: '#94A3B8',
           500: '#64748B',
@@ -73,9 +86,9 @@ export default {
         '4xl': '2rem',
       },
       boxShadow: {
-        'soft': '0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04)',
+        'soft': '0 7px 18px rgba(37, 99, 235, 0.15)',
         'card': '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1)',
-        'elevated': '0 10px 40px -10px rgba(0, 0, 0, 0.1), 0 2px 10px -2px rgba(0, 0, 0, 0.05)',
+        'elevated': '0 24px 80px rgba(23, 60, 131, 0.125)',
       },
       animation: {
         'fade-in': 'fadeIn 0.3s ease-out',
