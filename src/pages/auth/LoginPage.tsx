@@ -90,8 +90,8 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen grid place-items-center p-4 sm:p-8 bg-[radial-gradient(ellipse_at_10%_15%,#c5dfff,transparent_65%),linear-gradient(135deg,#f2f7ff,#dbeafe)]">
-      <main className="w-full max-w-[1200px] grid md:grid-cols-[1.12fr_1fr] md:min-h-[690px] bg-white border border-white rounded-[32px] p-3 shadow-elevated">
+    <div className="min-h-screen grid place-items-center p-3 sm:p-5 bg-[radial-gradient(ellipse_at_10%_15%,#c5dfff,transparent_65%),linear-gradient(135deg,#f2f7ff,#dbeafe)]">
+      <main className="w-full max-w-[1800px] grid md:grid-cols-[1.12fr_1fr] md:min-h-[calc(100vh-2.5rem)] bg-white border border-white rounded-[32px] p-3 shadow-elevated">
         {/* Left: brand panel */}
         <section className="brand-waves rounded-[23px] bg-[radial-gradient(ellipse_at_70%_60%,#c5dfff,transparent_75%),linear-gradient(135deg,#eaf2ff,#dbeafe)] p-7 sm:p-10 lg:p-16 flex flex-col justify-center">
           <div className="relative z-[1]">
@@ -101,10 +101,10 @@ export function LoginPage() {
             <p className="mt-6 md:mt-16 text-[11px] font-bold tracking-[1.7px] text-brand-blue">
               INTELLIGENT NEUROLOGICAL CARE
             </p>
-            <h1 className="font-display text-[30px] lg:text-[47px] leading-[1.12] tracking-[-1.6px] text-brand-navy font-bold max-w-[460px] my-[18px]">
+            <h1 className="font-display text-[30px] lg:text-[47px] xl:text-[56px] leading-[1.12] tracking-[-1.6px] text-brand-navy font-bold max-w-[560px] my-[18px]">
               Personalized care. <span className="text-brand-gradient">Every step of the way.</span>
             </h1>
-            <p className="text-sm md:text-base leading-relaxed text-brand-muted max-w-[420px]">
+            <p className="text-sm md:text-base xl:text-lg leading-relaxed text-brand-muted max-w-[480px]">
               Sign in to your MOGvisitAI account to access your personalized MOGAD care portal and stay connected with your clinical team.
             </p>
           </div>
@@ -116,7 +116,7 @@ export function LoginPage() {
             ← Back to Home
           </Link>
 
-          <div className="w-full max-w-[370px] mx-auto my-7 md:my-9">
+          <div className="w-full max-w-[420px] mx-auto my-7 md:my-9">
             <h2 className="font-display text-[34px] font-bold tracking-[-1px] text-brand-navy mb-2">Welcome back.</h2>
             <p className="text-sm text-surface-500 mb-8">Sign in to your MOGvisitAI account.</p>
 
