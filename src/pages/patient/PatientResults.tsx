@@ -6,6 +6,7 @@ import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
+import { ProgressRing } from '../../components/ui/ProgressRing';
 import { format } from 'date-fns';
 import { Brain, AlertTriangle, CheckCircle, Clock, FileText, ChevronDown, ChevronUp } from 'lucide-react';
 import { useState } from 'react';
@@ -44,6 +45,15 @@ export function PatientResults() {
       case 'Moderate': return 'moderate';
       case 'High': return 'high';
       default: return 'default';
+    }
+  };
+
+  const ringColor = (level: string) => {
+    switch (level) {
+      case 'Low': return 'stroke-green-500';
+      case 'Moderate': return 'stroke-amber-500';
+      case 'High': return 'stroke-red-500';
+      default: return 'stroke-surface-400';
     }
   };
 
@@ -111,7 +121,7 @@ export function PatientResults() {
             return (
               <Card key={pred.predictionID} className="overflow-hidden">
                 <div className="p-6">
-                  <div className="flex items-start justify-between">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 rounded-xl bg-primary-100 flex items-center justify-center">
                         <Brain className="w-6 h-6 text-primary-600" />
@@ -144,23 +154,19 @@ export function PatientResults() {
 
                 <div className="bg-surface-50 px-6 pb-6 border-t border-surface-200">
                   <div className="grid md:grid-cols-2 gap-6 pt-4">
-                    <div className="p-4 rounded-xl bg-white border border-surface-200">
-                      <p className="text-sm text-surface-500 mb-2">12-Month Relapse Risk</p>
-                      <div className="flex items-baseline gap-3">
-                        <span className="text-4xl font-bold text-surface-900">{pred.probability12Months}%</span>
-                        <Badge variant={riskColor(pred.riskLevel12Months)} dot>
-                          {formatRisk(pred.riskLevel12Months)}
-                        </Badge>
-                      </div>
+                    <div className="p-5 rounded-xl bg-white border border-surface-200 flex flex-col items-center gap-3">
+                      <p className="text-sm text-surface-500">12-Month Relapse Risk</p>
+                      <ProgressRing value={pred.probability12Months} size={144} strokeWidth={14} color={ringColor(pred.riskLevel12Months)} />
+                      <Badge variant={riskColor(pred.riskLevel12Months)} dot>
+                        {formatRisk(pred.riskLevel12Months)}
+                      </Badge>
                     </div>
-                    <div className="p-4 rounded-xl bg-white border border-surface-200">
-                      <p className="text-sm text-surface-500 mb-2">24-Month Relapse Risk</p>
-                      <div className="flex items-baseline gap-3">
-                        <span className="text-4xl font-bold text-surface-900">{pred.probability24Months}%</span>
-                        <Badge variant={riskColor(pred.riskLevel24Months)} dot>
-                          {formatRisk(pred.riskLevel24Months)}
-                        </Badge>
-                      </div>
+                    <div className="p-5 rounded-xl bg-white border border-surface-200 flex flex-col items-center gap-3">
+                      <p className="text-sm text-surface-500">24-Month Relapse Risk</p>
+                      <ProgressRing value={pred.probability24Months} size={144} strokeWidth={14} color={ringColor(pred.riskLevel24Months)} />
+                      <Badge variant={riskColor(pred.riskLevel24Months)} dot>
+                        {formatRisk(pred.riskLevel24Months)}
+                      </Badge>
                     </div>
                   </div>
 
@@ -203,31 +209,29 @@ export function PatientResults() {
 
                       {pred.explanation?.factors?.length && (
                         <div>
-                          <h4 className="font-medium text-surface-900 mb-3">Influential Factors</h4>
-                          <div className="space-y-2">
-                            {pred.explanation.factors.slice(0, 5).map((factor, index) => (
-                              <div key={index} className="p-3 rounded-lg bg-white border border-surface-200">
-                                <div className="flex items-center justify-between">
-                                  <div className="flex items-center gap-2">
-                                    <span className={cn(
-                                      'w-2 h-2 rounded-full',
-                                      factor.direction === 'increases' ? 'bg-red-500' : 'bg-green-500'
-                                    )} />
-                                    <span className="text-sm font-medium text-surface-900">{factor.name}</span>
-                                    <Badge variant="default" size="sm">{factor.kind}</Badge>
-                                  </div>
-                                  <div className="w-32 h-2 bg-surface-200 rounded-full overflow-hidden">
-                                    <div 
-                                      className={cn(
-                                        'h-full rounded-full',
-                                        factor.direction === 'increases' ? 'bg-red-500' : 'bg-green-500'
-                                      )}
-                                      style={{ width: `${factor.importance * 100}%` }}
-                                    />
-                                  </div>
+                          <h4 className="font-medium text-surface-900">Influential Factors</h4>
+                          <p className="text-sm text-surface-500 mt-1 mb-3">
+                            Each circle shows how much the factor contributed to this prediction, not a relapse risk.
+                          </p>
+                          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+                            {pred.explanation.factors.slice(0, 5).map((factor, index) => {
+                              const increases = factor.direction === 'increases';
+                              return (
+                                <div key={index} className="p-4 rounded-lg bg-white border border-surface-200 flex flex-col items-center gap-2 text-center">
+                                  <ProgressRing
+                                    value={factor.importance * 100}
+                                    size={88}
+                                    strokeWidth={9}
+                                    color={increases ? 'stroke-red-500' : 'stroke-green-500'}
+                                  />
+                                  <span className="text-sm font-medium text-surface-900">{factor.name}</span>
+                                  <span className={cn('mt-auto text-xs font-medium', increases ? 'text-red-700' : 'text-green-700')}>
+                                    {increases ? 'Raises risk' : 'Lowers risk'}
+                                  </span>
+                                  <Badge variant="default" size="sm">{factor.kind}</Badge>
                                 </div>
-                              </div>
-                            ))}
+                              );
+                            })}
                           </div>
                         </div>
                       )}
