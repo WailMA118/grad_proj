@@ -43,7 +43,8 @@ export function Alert(
       </div>
       <div className="flex-1 min-w-0">
         {title && <h4 className="font-medium mb-1">{title}</h4>}
-        <div className="text-sm">{children}</div>
+        {/* The variant icon is already shown, so hide an icon passed as a child */}
+        <div className="text-sm [&>svg]:hidden">{children}</div>
       </div>
       {dismissible && (
         <button

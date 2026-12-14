@@ -168,7 +168,7 @@ export function Select({
   const selectedOption = options.find(opt => opt.value === value);
 
   return (
-    <div className={cn('w-full', className)} ref={selectRef}>
+    <div className={cn('relative w-full', className)} ref={selectRef}>
       {label && <label className="block text-sm font-medium text-surface-700 mb-1.5">{label}</label>}
       {name && <input type="hidden" name={name} value={value} />}
       <button
@@ -176,7 +176,7 @@ export function Select({
         onClick={() => !disabled && setIsOpen(!isOpen)}
         disabled={disabled}
         className={cn(
-          'w-full px-4 py-3 rounded-xl border bg-white text-left transition-all duration-200',
+          'w-full flex items-center px-4 py-3 rounded-xl border bg-white text-left transition-all duration-200',
           'focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 focus-visible:outline-none',
           'disabled:bg-surface-50 disabled:cursor-not-allowed',
           error ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : 'border-surface-300',
@@ -189,7 +189,7 @@ export function Select({
         <ChevronDown className={cn('w-4 h-4 flex-shrink-0 ml-2 text-surface-400', isOpen && 'rotate-180')} />
       </button>
       {isOpen && (
-        <div className="fixed z-50 mt-1 w-full max-h-60 overflow-auto bg-white rounded-xl border border-surface-200 shadow-elevated animate-slide-down py-1">
+        <div className="absolute z-50 mt-1 w-full max-h-60 overflow-auto bg-white rounded-xl border border-surface-200 shadow-elevated animate-slide-down py-1">
           {options.map((option) => (
             <button
               key={option.value}

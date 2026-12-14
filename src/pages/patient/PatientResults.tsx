@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api/client';
+import type { Patient } from '../../types';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { Alert } from '../../components/ui/Alert';
@@ -28,13 +29,13 @@ interface PredictionDisplay {
 
 export function PatientResults() {
   const { user } = useAuth();
-  const patientId = user?.userID;
+  const recordId = (user as Patient | null)?.recordID;
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
   const { data: predictions, isLoading } = useQuery({
-    queryKey: ['patient-predictions', patientId],
-    queryFn: () => api.predictions.listByPatient(patientId!, true),
-    enabled: !!patientId,
+    queryKey: ['patient-predictions', recordId],
+    queryFn: () => api.predictions.listByPatient(recordId!, true),
+    enabled: !!recordId,
   });
 
   const riskColor = (level: string) => {
@@ -164,7 +165,7 @@ export function PatientResults() {
                   </div>
 
                   {isExpanded && (
-                    <div className="space-y-6 pt-6 border-t border-surface-200">
+                    <div className="space-y-6 mt-6 pt-6 border-t border-surface-200">
                       <Alert variant="info" className="text-sm">
                         <AlertTriangle className="w-4 h-4 mr-2" />
                         <strong>Important:</strong> This is a decision-support estimate, not a diagnosis. 

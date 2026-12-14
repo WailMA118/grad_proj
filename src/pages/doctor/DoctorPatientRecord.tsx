@@ -47,52 +47,55 @@ export function DoctorPatientRecord() {
     enabled: !!pid,
   });
 
+  // Clinical data is keyed by record ID, which differs from the patient's user ID
+  const recordId = patient?.data?.recordID ?? 0;
+
   const { data: visits, isLoading: visitsLoading } = useQuery({
-    queryKey: ['visits', pid],
-    queryFn: () => api.visits.listByRecord(pid),
-    enabled: !!pid,
+    queryKey: ['visits', recordId],
+    queryFn: () => api.visits.listByRecord(recordId),
+    enabled: !!recordId,
   });
 
   const { data: attacks, isLoading: attacksLoading } = useQuery({
-    queryKey: ['attacks', pid],
-    queryFn: () => api.attackEvents.listByRecord(pid),
-    enabled: !!pid,
+    queryKey: ['attacks', recordId],
+    queryFn: () => api.attackEvents.listByRecord(recordId),
+    enabled: !!recordId,
   });
 
   const { data: labs, isLoading: labsLoading } = useQuery({
-    queryKey: ['labs', pid],
-    queryFn: () => api.labs.listByRecord(pid),
-    enabled: !!pid,
+    queryKey: ['labs', recordId],
+    queryFn: () => api.labs.listByRecord(recordId),
+    enabled: !!recordId,
   });
 
   const { data: treatments, isLoading: treatmentsLoading } = useQuery({
-    queryKey: ['treatments', pid],
-    queryFn: () => api.treatments.listByRecord(pid),
-    enabled: !!pid,
+    queryKey: ['treatments', recordId],
+    queryFn: () => api.treatments.listByRecord(recordId),
+    enabled: !!recordId,
   });
 
   const { data: documents, isLoading: documentsLoading } = useQuery({
-    queryKey: ['documents', pid],
-    queryFn: () => api.documents.listByRecord(pid),
-    enabled: !!pid,
+    queryKey: ['documents', recordId],
+    queryFn: () => api.documents.listByRecord(recordId),
+    enabled: !!recordId,
   });
 
   const { data: mriStudies, isLoading: mriLoading } = useQuery({
-    queryKey: ['mri', pid],
-    queryFn: () => api.mri.listByRecord(pid),
-    enabled: !!pid,
+    queryKey: ['mri', recordId],
+    queryFn: () => api.mri.listByRecord(recordId),
+    enabled: !!recordId,
   });
 
   const { data: tests, isLoading: testsLoading } = useQuery({
-    queryKey: ['tests', pid],
-    queryFn: () => api.tests.listByPatient(pid),
-    enabled: !!pid,
+    queryKey: ['tests', recordId],
+    queryFn: () => api.tests.listByPatient(recordId),
+    enabled: !!recordId,
   });
 
   const { data: predictions, isLoading: predictionsLoading } = useQuery({
-    queryKey: ['predictions', pid],
-    queryFn: () => api.predictions.listByPatient(pid, false),
-    enabled: !!pid,
+    queryKey: ['predictions', recordId],
+    queryFn: () => api.predictions.listByPatient(recordId, false),
+    enabled: !!recordId,
   });
 
   const handleValidate = async () => {
@@ -112,7 +115,7 @@ export function DoctorPatientRecord() {
     if (!visits?.data?.length) return;
     const latestVisit = visits.data[visits.data.length - 1];
     try {
-      await api.predictions.run(pid, latestVisit.id);
+      await api.predictions.run(recordId, latestVisit.id);
       alert('Prediction started! Check the Predictions tab shortly.');
     } catch {
       alert('Failed to start prediction');

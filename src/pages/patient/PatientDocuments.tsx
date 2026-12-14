@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api/client';
+import type { Patient } from '../../types';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
@@ -14,7 +15,7 @@ import { cn } from '../../utils/cn';
 
 export function PatientDocuments() {
   const { user } = useAuth();
-  const patientId = user?.userID;
+  const recordId = (user as Patient | null)?.recordID;
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
@@ -22,9 +23,9 @@ export function PatientDocuments() {
   const [fileType, setFileType] = useState<'MRI' | 'Report'>('Report');
 
   const { data: documents, isLoading, refetch } = useQuery({
-    queryKey: ['patient-documents', patientId],
-    queryFn: () => api.documents.listByRecord(patientId!),
-    enabled: !!patientId,
+    queryKey: ['patient-documents', recordId],
+    queryFn: () => api.documents.listByRecord(recordId!),
+    enabled: !!recordId,
   });
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -46,12 +47,12 @@ export function PatientDocuments() {
   };
 
   const handleUpload = async () => {
-    if (!selectedFile || !patientId) return;
+    if (!selectedFile || !recordId) return;
     setUploading(true);
     setUploadError('');
     
     try {
-      await api.documents.upload(patientId, selectedFile, 'Patient Upload', fileType);
+      await api.documents.upload(recordId, selectedFile, 'Patient Upload', fileType);
       setIsUploadOpen(false);
       setSelectedFile(null);
       setFileType('Report');

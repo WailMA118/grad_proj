@@ -26,16 +26,18 @@ export function DoctorPredictions() {
   const [page, setPage] = useState(1);
   const pageSize = 10;
 
+  const selectedRecordId = patients?.data?.data?.find(p => p.userID === selectedPatientId)?.recordID;
+
   const { data: predictions, isLoading } = useQuery({
     queryKey: ['doctor-predictions', selectedPatientId, page],
-    queryFn: () => api.predictions.listByPatient(selectedPatientId!, false),
-    enabled: !!selectedPatientId,
+    queryFn: () => api.predictions.listByPatient(selectedRecordId!, false),
+    enabled: !!selectedRecordId,
   });
 
   const runMutation = useMutation({
-    mutationFn: (patientId: number) => {
+    mutationFn: (recordId: number) => {
       // Would need to get latest visit ID
-      return api.predictions.run(patientId, 1);
+      return api.predictions.run(recordId, 1);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['doctor-predictions', selectedPatientId] });
@@ -142,7 +144,7 @@ export function DoctorPredictions() {
             <p className="text-surface-600">{patient?.fullName} • ID: {patient?.userID}</p>
           </div>
         </div>
-        <Button onClick={() => runMutation.mutate(selectedPatientId)} disabled={runMutation.isPending}>
+        <Button onClick={() => runMutation.mutate(selectedRecordId!)} disabled={runMutation.isPending}>
           <Plus className="w-4 h-4 mr-2" />
           Run Prediction
         </Button>
@@ -162,7 +164,7 @@ export function DoctorPredictions() {
             <Brain className="w-16 h-16 text-surface-300 mx-auto mb-4" />
             <h3 className="text-lg font-medium text-surface-900 mb-2">No predictions yet</h3>
             <p className="text-surface-500 mb-6">This patient doesn't have any prediction history.</p>
-            <Button onClick={() => runMutation.mutate(selectedPatientId)} disabled={runMutation.isPending}>
+            <Button onClick={() => runMutation.mutate(selectedRecordId!)} disabled={runMutation.isPending}>
               <Plus className="w-4 h-4 mr-2" />
               Run First Prediction
             </Button>

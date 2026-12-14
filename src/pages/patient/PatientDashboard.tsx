@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api/client';
+import type { Patient } from '../../types';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
@@ -22,6 +23,7 @@ import {
 export function PatientDashboard() {
   const { user } = useAuth();
   const patientId = user?.userID;
+  const recordId = (user as Patient | null)?.recordID;
 
   const { data: appointments, isLoading: appointmentsLoading } = useQuery({
     queryKey: ['patient-appointments', patientId],
@@ -36,9 +38,9 @@ export function PatientDashboard() {
   });
 
   const { data: predictions, isLoading: predictionsLoading } = useQuery({
-    queryKey: ['patient-predictions', patientId],
-    queryFn: () => api.predictions.listByPatient(patientId!, true),
-    enabled: !!patientId,
+    queryKey: ['patient-predictions', recordId],
+    queryFn: () => api.predictions.listByPatient(recordId!, true),
+    enabled: !!recordId,
   });
 
   const upcomingAppointments = appointments?.data
@@ -47,7 +49,7 @@ export function PatientDashboard() {
     .slice(0, 3) || [];
 
   const unreadNotifications = notifications?.data?.filter(n => n.status === 'unread').length || 0;
-  const latestPrediction = predictions?.data?.[0];
+  const latestPrediction = predictions?.data?.at(-1); // the API returns oldest first
 
   const getStatusColor = (status: string) => {
     switch (status) {
