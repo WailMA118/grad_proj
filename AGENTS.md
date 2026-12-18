@@ -14,7 +14,7 @@
 | `docs/03-roles-screens-flows.md` | Screen inventory, key flows (F1–F9), edge cases |
 | `docs/04-data-models-and-api.md` | TypeScript interfaces, suggested REST API, mock contract |
 | `docs/05-ui-ux-guidelines.md` | Clinical communication rules, UX principles, suggested structure |
-| `docs/MOGAD_ERD_Final_Schema.md` | **Frozen** 22-entity DB schema (DBML included) — do not modify |
+| `docs/MOGAD_ERD_Final_Schema.md` | **Frozen** 23-entity DB schema (DBML included) — do not modify. One approved change on 2026-12-18: `MRI_AI_LESION` and `MRI_AI_ANALYSIS.mask_path` |
 
 ## Current State
 - Two HTML prototypes in `ui/`: `home_page.html` (marketing + login modal), `login_page.html`

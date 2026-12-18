@@ -1093,6 +1093,7 @@ export function mockMRIAnalysis(studyID: number, sequence: MRISequence): { analy
       sequence,
       modelVersion: 'MOG-MRINet v1.3',
       embeddingVector: new ArrayBuffer(0),
+      maskPath: `/masks/study_${studyID}_${sequence}.nii.gz`,
       createdAt: new Date().toISOString(),
     },
     predictions: MRI_AI_TARGETS.map((target, i) => ({

@@ -205,8 +205,24 @@ export interface MRIAIAnalysis {
   studyID: number;
   sequence: MRISequence;
   modelVersion: string;
+  /** Optional CNN embedding (MedicalNet); empty when only segmentation runs. */
   embeddingVector: ArrayBuffer;
+  /** MRI_AI_ANALYSIS.mask_path [added 2026-12]: lesion or nerve mask in file storage. */
+  maskPath: string | null;
   createdAt: string;
+}
+
+/** MRI_AI_LESION [added 2026-12]: one lesion found by the segmentation model. */
+export interface MRIAILesion {
+  id: number;
+  analysisID: number;
+  lesionNumber: number;
+  location: string;
+  volume: number;
+  /** Vertebral levels covered; spinal cord only, null for brain lesions. */
+  lengthLevels: number | null;
+  /** Mean voxel probability inside the lesion; not calibrated. */
+  modelScore: number;
 }
 
 export interface MRIAIPrediction {

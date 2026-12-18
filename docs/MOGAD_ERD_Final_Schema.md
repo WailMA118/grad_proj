@@ -2,11 +2,13 @@
 
 > **STATUS: FROZEN / FINAL.** This schema is approved and must NOT be changed in any way (no adding, removing, renaming, or retyping of entities, attributes, relationships, or enums). AI tools must treat everything below as a fixed specification. If something seems missing or wrong, report it as a note; do not "fix" it.
 >
+> **Approved change (2026-12-18, team decision):** the MRI pipeline moved to lesion segmentation, so the team added one entity, `MRI_AI_LESION` (one row per lesion found by the segmentation model), and one attribute, `MRI_AI_ANALYSIS.mask_path` (path to the lesion mask file). Both are marked **[added 2026-12]** below. The rest of the schema is unchanged and stays frozen.
+>
 > Source: the approved ERD diagram (Chen notation, `erd.pdf`). Items marked **[inferred]** were reconstructed from the diagram's layout (cardinality or endpoint was not unambiguous in the text extraction). Data types are **not** specified in the diagram; the types shown are neutral hints only.
 
 ## 1. Project context
 
-- Project: an AI system that predicts relapse risk (12 and 24 months) and likely time to next relapse in patients with MOGAD (Myelin Oligodendrocyte Glycoprotein Antibody-Associated Disease), by combining MRI findings with longitudinal clinical data. It supports clinicians' decisions; it does not replace them. It is a research prototype.
+- Project: an AI system that predicts relapse risk (12 and 24 months) in patients with MOGAD (relapse timing was dropped from scope in 2026-12) (Myelin Oligodendrocyte Glycoprotein Antibody-Associated Disease), by combining MRI findings with longitudinal clinical data. It supports clinicians' decisions; it does not replace them. It is a research prototype.
 - Domain: clinic workflow (users, appointments, visits) + clinical registry (attacks, labs, treatment) + MRI (human read + AI/CNN analysis) + prediction layer (risk, recommendations, reports).
 - Design principle: every clinical event hangs off `CLINICAL_VISIT` (which belongs to a `MEDICAL_RECORD` of a `PATIENT`), so all data is longitudinal and time-stamped.
 
@@ -20,10 +22,10 @@
 | Clinical | CLINICAL_VISIT, ATTACK_EVENT, ATTACK_SYMPTOM |
 | Laboratory | TEST_REQUEST, TEST_RESULT, LAB_MEASUREMENT |
 | Treatment | TREATMENT_EPISODE |
-| MRI | MRI_STUDY, MRI_LESION_FINDING, MRI_AI_ANALYSIS, MRI_AI_PREDICTION |
+| MRI | MRI_STUDY, MRI_LESION_FINDING, MRI_AI_ANALYSIS, MRI_AI_PREDICTION, MRI_AI_LESION [added 2026-12] |
 | Prediction & output | PREDICTION_RUN, RECOMMENDATION, MEDICAL_REPORT |
 
-Total: 22 entities.
+Total: 23 entities (22 in the original diagram + MRI_AI_LESION).
 
 ## 3. Entities and attributes
 
@@ -207,14 +209,15 @@ Human (radiologist/doctor) reading of an MRI study.
 | read_by | FK → DOCTOR |
 
 ### 3.18 MRI_AI_ANALYSIS
-AI/CNN analysis of an MRI study.
+AI analysis of an MRI study: one run of a segmentation model (FLAMeS, SCT or A-eye) on one sequence.
 | Attribute | Notes |
 |---|---|
 | id | PK |
 | study_id | FK → MRI_STUDY.id |
 | sequence | enum |
 | model_version | |
-| embedding_vector | CNN embedding |
+| embedding_vector | CNN embedding (optional) |
+| mask_path | path to the lesion (or nerve) mask file in file storage [added 2026-12] |
 | created_at | |
 
 ### 3.19 MRI_AI_PREDICTION
@@ -260,6 +263,18 @@ Optional direct output of the AI model for an analysis.
 | report_date | |
 | file_path | |
 
+### 3.23 MRI_AI_LESION [added 2026-12]
+One lesion found by the segmentation model in an MRI analysis. The region comes from `MRI_STUDY.region` through the analysis. Region summaries (total volume, longest cord lesion, optic nerve measurements per side) stay in `MRI_AI_PREDICTION`.
+| Attribute | Notes |
+|---|---|
+| id | PK |
+| analysis_id | FK → MRI_AI_ANALYSIS.id |
+| lesion_number | number of the lesion in its mask (connected component label) |
+| location | e.g. periventricular, juxtacortical, deep grey matter, brainstem, cerebellum, or vertebral levels for the cord |
+| volume | lesion volume |
+| length_levels | number of vertebral levels covered (spinal cord only; empty for brain) |
+| model_score | mean voxel probability inside the lesion; not calibrated, so not a true probability |
+
 ## 4. Relationships
 
 Cardinality format: `A (x) — (y) B` = one A relates to y B's.
@@ -294,6 +309,7 @@ Cardinality format: `A (x) — (y) B` = one A relates to y B's.
 | 26 | generates | PREDICTION_RUN | RECOMMENDATION | 1 : N | |
 | 27 | depends on | MEDICAL_REPORT | PREDICTION_RUN | N : 1 [inferred] | via prediction_id |
 | 28 | created for | MEDICAL_REPORT | PATIENT | N : 1 [inferred] | via patient_id |
+| 29 | finds | MRI_AI_ANALYSIS | MRI_AI_LESION | 1 : N | [added 2026-12] |
 
 Additional foreign keys that exist in the attributes but may not have a separately drawn relationship line: `UPLOADED_RECORD.uploaded_by`, `TEST_RESULT.uploaded_by`, `TEST_REQUEST.doctor_id`, `CLINICAL_VISIT.doctor_id`, `PREDICTION_RUN.record_id`.
 
@@ -303,7 +319,7 @@ Additional foreign keys that exist in the attributes but may not have a separate
 2. `SECRETARY` creates `APPOINTMENT` for a `PATIENT` with a `DOCTOR`.
 3. The appointment `leads_to` a `CLINICAL_VISIT` inside the patient's `MEDICAL_RECORD`.
 4. During a visit: `ATTACK_EVENT` (+ `ATTACK_SYMPTOM`), `TEST_REQUEST` → `TEST_RESULT` → `LAB_MEASUREMENT`, `TREATMENT_EPISODE`, `MRI_STUDY`.
-5. MRI has two parallel branches: human `MRI_LESION_FINDING` (ground truth) and CNN `MRI_AI_ANALYSIS` (embedding) → optional `MRI_AI_PREDICTION`.
+5. MRI has two parallel branches: human `MRI_LESION_FINDING` (the doctor's reading) and AI `MRI_AI_ANALYSIS` (a segmentation run with its mask) → one `MRI_AI_LESION` row per lesion, and region summaries in `MRI_AI_PREDICTION`.
 6. `PREDICTION_RUN` (input_snapshot JSON of clinical features + MRI AI output) produces `risk12m`/`risk24m` and levels → `RECOMMENDATION` → `MEDICAL_REPORT`.
 
 ## 6. Enumerated attributes (values not defined in the diagram)
@@ -318,7 +334,7 @@ Do not invent values unless the task explicitly asks for example data; mark inve
 - APPOINTMENT has no date/time field (no `slot`); timing comes from the visit.
 - `LAB_MEASUREMENT` has no `unit`, `reference_range`, or `specimen_type`.
 - `MRI_LESION_FINDING` has no `lesion_location` or `new_lesion_flag`.
-- `MRI_AI_ANALYSIS` stores one `embedding_vector` per study/sequence; no `feature_name` (not radiomics).
+- `MRI_AI_ANALYSIS` stores one optional `embedding_vector` and one `mask_path` per study/sequence; per-lesion values live in `MRI_AI_LESION`.
 - No dedicated ADHERENCE or OUTCOME/label table; adherence is `compliance_assessment`, and outcomes can be derived from `ATTACK_EVENT`.
 - Data types, constraints, and enum values are not specified.
 
@@ -350,7 +366,8 @@ Table LAB_MEASUREMENT { id int [pk]  visit_id int [ref: > CLINICAL_VISIT.id]  te
 Table TREATMENT_EPISODE { id int [pk]  visit_id int [ref: > CLINICAL_VISIT.id]  treatment_type enum  treatment_code varchar  treatment_name varchar  phase enum  route enum  dose varchar  frequency varchar  sessions_count int  start_date date  end_date date  treatment_duration_days int  compliance_assessment varchar }
 Table MRI_STUDY { id int [pk]  visit_id int [ref: > CLINICAL_VISIT.id]  study_date date  region enum  scanner_type varchar  field_strength varchar  dic_path varchar }
 Table MRI_LESION_FINDING { id int [pk]  study_id int [ref: > MRI_STUDY.id]  sequence enum  lesion_count int  lesion_volume float  read_by int [ref: > DOCTOR.user_id] }
-Table MRI_AI_ANALYSIS { id int [pk]  study_id int [ref: > MRI_STUDY.id]  sequence enum  model_version varchar  embedding_vector blob  created_at datetime }
+Table MRI_AI_ANALYSIS { id int [pk]  study_id int [ref: > MRI_STUDY.id]  sequence enum  model_version varchar  embedding_vector blob  mask_path varchar  created_at datetime }
+Table MRI_AI_LESION { id int [pk]  analysis_id int [ref: > MRI_AI_ANALYSIS.id]  lesion_number int  location varchar  volume float  length_levels int  model_score float }
 Table MRI_AI_PREDICTION { id int [pk]  analysis_id int [ref: > MRI_AI_ANALYSIS.id]  target varchar  score float  confidence float }
 Table PREDICTION_RUN { id int [pk]  record_id int [ref: > MEDICAL_RECORD.id]  visit_id int [ref: > CLINICAL_VISIT.id]  model_version varchar  input_snapshot json  risk12m float  risk24m float  risk_level12m varchar  risk_level24m varchar  run_at datetime }
 Table RECOMMENDATION { id int [pk]  prediction_id int [ref: > PREDICTION_RUN.id]  content text  notes text  created_at datetime }

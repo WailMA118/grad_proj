@@ -1,0 +1,92 @@
+% Figure 3.1: MOGvisitAI methodology, from model development to operational prediction.
+%
+% Preamble requirements (add once to the main .tex file if missing):
+%   \usepackage{tikz}
+%   \usetikzlibrary{positioning, arrows.meta, calc}
+%   \usepackage{graphicx}   % for \resizebox
+%
+% Use in the chapter with:  \input{chapter3/fig_3_1_methodology}
+
+% MOGvisitAI brand colours (same values as tailwind.config.js -> colors.brand)
+\definecolor{mvNavy}{HTML}{173C83}       % brand.navy   (headings, arrows)
+\definecolor{mvInk}{HTML}{183B5A}        % brand.ink    (box text)
+\definecolor{mvBlue}{HTML}{1D4ED8}       % brand.blue   (box borders)
+\definecolor{mvMist}{HTML}{EAF2FF}       % brand.mist   (box fill)
+\definecolor{mvViolet}{HTML}{7C3AED}     % brand.violet (highlighted boxes)
+\definecolor{mvVioletLight}{HTML}{EDE9FE}
+\definecolor{mvMuted}{HTML}{526B80}      % brand.muted  (section numbers)
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+    step/.style  = {rectangle, rounded corners=5pt, line width=0.8pt, align=center,
+                    font=\normalsize, inner sep=6pt, text=mvInk,
+                    fill=mvMist, draw=mvBlue, minimum height=1.1cm},
+    key/.style   = {step, fill=mvVioletLight, draw=mvViolet},
+    phase/.style = {anchor=west, font=\Large\bfseries, text=mvNavy},
+    arr/.style   = {-{Stealth[length=2.4mm]}, line width=0.9pt, draw=mvNavy},
+]
+\newcommand{\mvsect}[1]{\\[1pt]{\footnotesize\color{mvMuted}(#1)}}
+
+% ============================ Model development ==============================
+\node[phase] at (-7.7, 1.35) {Model development};
+
+\node[step, text width=3.9cm] (collect) at (-5.4, 0)
+    {Data collection\\ and labelling\mvsect{3.2}};
+\node[step, text width=3.9cm] (clean) at (0, 0)
+    {Cleaning and\\ patient-level split\mvsect{3.3.1}};
+\node[step, text width=3.9cm] (feat) at (5.4, 0)
+    {Feature extraction:\\ MRI (CNN), visit series\mvsect{3.3.2--3.3.3}};
+
+\node[step, text width=8.2cm] (warehouse) at (0, -2.1)
+    {Data warehouse: feature-level fusion,\\ one record per visit\mvsect{3.4}};
+
+\node[key, text width=5.2cm] (baseline) at (-4.1, -4.1)
+    {Cox regression and MOG-AR\\ (statistical baselines)\mvsect{3.5}};
+\node[step, text width=5.2cm] (train) at (4.1, -4.1)
+    {Fusion model training\\ (MRI + clinical + visit data)\mvsect{3.5.1}};
+
+\node[step, text width=6.6cm] (select) at (0, -6.0)
+    {Validation and model selection};
+\node[step, text width=6.6cm] (test) at (0, -7.5)
+    {Independent testing and comparison\mvsect{3.5.2}};
+\node[step, text width=6.6cm] (deploy) at (0, -9.0)
+    {Selected model for deployment};
+
+% =========================== Operational prediction ==========================
+\node[phase] at (-7.7, -10.35) {Operational prediction};
+
+\node[step, text width=2.9cm, minimum height=1.55cm] (record) at (-6.1, -11.8)
+    {Patient record\\ validated by doctor};
+\node[step, text width=2.9cm, minimum height=1.55cm] (prep) at (-2.55, -11.8)
+    {Preprocessing and\\ feature extraction};
+\node[step, text width=2.9cm, minimum height=1.55cm] (predict) at (1.0, -11.8)
+    {Fusion model\\ prediction\mvsect{3.6}};
+\node[key, text width=4.2cm, minimum height=1.55cm] (result) at (5.45, -11.8)
+    {Risk at 12 / 24 months,\\ level and influential factors\mvsect{3.7}};
+
+% ================================== Arrows ===================================
+\draw[arr] (collect) -- (clean);
+\draw[arr] (clean)   -- (feat);
+\draw[arr] (feat.south) |- (warehouse.east);
+
+\draw[line width=0.9pt, draw=mvNavy] (warehouse.south) -- ++(0, -0.5) coordinate (split);
+\draw[arr] (split) -| (baseline.north);
+\draw[arr] (split) -| (train.north);
+
+\draw[arr] (baseline.south) |- (select.west);
+\draw[arr] (train.south)    |- (select.east);
+\draw[arr] (select) -- (test);
+\draw[arr] (test)   -- (deploy);
+\draw[arr] (deploy.south) -- ++(0, -0.55) -| (predict.north);
+
+\draw[arr] (record)  -- (prep);
+\draw[arr] (prep)    -- (predict);
+\draw[arr] (predict) -- (result);
+
+\end{tikzpicture}%
+}
+\caption{MOGvisitAI methodology, from model development to operational prediction}
+\label{fig:methodology}
+\end{figure}
